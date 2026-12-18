@@ -462,17 +462,74 @@ function initSmoothScroll() {
     }, { passive: true });
 
     if (!prefersReducedMotion && !isTouchOnly) {
+        const modalEl = document.getElementById('project-modal');
+        let modalCurrentY = 0;
+        let modalTargetY = 0;
+        let modalRafId = null;
+        let modalLastTime = 0;
+        let modalIsAnimating = false;
+
+        function maxModalScroll() {
+            return modalEl ? Math.max(0, modalEl.scrollHeight - modalEl.clientHeight) : 0;
+        }
+
+        function modalTick(now) {
+            modalRafId = null;
+            if (!modalEl || !modalEl.classList.contains('active')) {
+                modalIsAnimating = false;
+                return;
+            }
+
+            const dt = Math.min((now - modalLastTime) / 1000, 0.05);
+            modalLastTime = now;
+
+            const lerpFactor = 1 - Math.exp(-9.5 * dt);
+            modalCurrentY += (modalTargetY - modalCurrentY) * lerpFactor;
+
+            if (Math.abs(modalTargetY - modalCurrentY) < 0.35) {
+                modalCurrentY = modalTargetY;
+                modalEl.scrollTop = modalCurrentY;
+                modalIsAnimating = false;
+                return;
+            }
+
+            modalEl.scrollTop = modalCurrentY;
+            modalRafId = requestAnimationFrame(modalTick);
+        }
+
+        if (modalEl) {
+            modalEl.addEventListener('scroll', () => {
+                if (!modalIsAnimating) {
+                    modalCurrentY = modalEl.scrollTop;
+                    modalTargetY = modalEl.scrollTop;
+                }
+            }, { passive: true });
+        }
+
         window.addEventListener('wheel', (e) => {
             if (e.ctrlKey) return;
-            if (document.getElementById('project-modal')?.classList.contains('active')) return;
-            if (e.target.closest && e.target.closest('.project-modal-dialog')) return;
-
-            e.preventDefault();
-            anchorAnim = null;
 
             let delta = e.deltaY;
             if (e.deltaMode === 1) delta *= 16;
             else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+            if (modalEl && modalEl.classList.contains('active')) {
+                e.preventDefault();
+                if (!modalIsAnimating) {
+                    modalCurrentY = modalEl.scrollTop;
+                    modalTargetY = modalEl.scrollTop;
+                }
+                modalTargetY = Math.max(0, Math.min(maxModalScroll(), modalTargetY + delta));
+                if (!modalRafId) {
+                    modalLastTime = performance.now();
+                    modalIsAnimating = true;
+                    modalRafId = requestAnimationFrame(modalTick);
+                }
+                return;
+            }
+
+            e.preventDefault();
+            anchorAnim = null;
 
             if (!isAnimating) {
                 currentY = window.scrollY;
