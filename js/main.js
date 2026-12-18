@@ -18,7 +18,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
 const translations = {
     fr: {
-        'page.title.home': 'Flavien Devallan | Portfolio — Développeur Web & Informatique',
+        'page.title.home': 'Flavien Devallan | Portfolio - Développeur Web & Informatique',
         'page.title.legal': 'Flavien Devallan | Mentions Légales',
         'page.title.404': 'Flavien Devallan | Page introuvable',
         'nav.contact': 'Contact',
@@ -88,7 +88,7 @@ const translations = {
         'error404.back': "Retour à l'accueil"
     },
     en: {
-        'page.title.home': 'Flavien Devallan | Portfolio — Web & Software Developer',
+        'page.title.home': 'Flavien Devallan | Portfolio - Web & Software Developer',
         'page.title.legal': 'Flavien Devallan | Legal Notice',
         'page.title.404': 'Flavien Devallan | Page Not Found',
         'nav.contact': 'Contact',
