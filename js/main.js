@@ -20,6 +20,7 @@ const translations = {
     fr: {
         'page.title.home': 'Flavien Devallan | Portfolio — Développeur Web & Informatique',
         'page.title.legal': 'Flavien Devallan | Mentions Légales',
+        'page.title.404': 'Flavien Devallan | Page introuvable',
         'nav.contact': 'Contact',
         'menu.home': 'Accueil',
         'menu.work': 'Mon travail',
@@ -81,11 +82,15 @@ const translations = {
         'legal.privacy.title': 'Données personnelles',
         'legal.privacy.desc': "Aucune données personnelles n'est collectée par ce site.",
         'legal.cookies.title': 'Cookies',
-        'legal.cookies.desc': "Ce site n'utilise pas de cookies de traçage publicitaire. Le suivi du trafic via Google Search Console ainsi que des cookies techniques strictement nécessaires au fonctionnement du site peuvent être utilisés afin d'assurer une meilleure expérience utilisateur."
+        'legal.cookies.desc': "Ce site n'utilise pas de cookies de traçage publicitaire. Le suivi du trafic via Google Search Console ainsi que des cookies techniques strictement nécessaires au fonctionnement du site peuvent être utilisés afin d'assurer une meilleure expérience utilisateur.",
+        'error404.title': 'Page introuvable',
+        'error404.desc': "La page que vous recherchez n'existe pas ou a été déplacée.",
+        'error404.back': "Retour à l'accueil"
     },
     en: {
         'page.title.home': 'Flavien Devallan | Portfolio — Web & Software Developer',
         'page.title.legal': 'Flavien Devallan | Legal Notice',
+        'page.title.404': 'Flavien Devallan | Page Not Found',
         'nav.contact': 'Contact',
         'menu.home': 'Home',
         'menu.work': 'My work',
@@ -147,7 +152,10 @@ const translations = {
         'legal.privacy.title': 'Personal Data',
         'legal.privacy.desc': 'No personal data is collected by this website.',
         'legal.cookies.title': 'Cookies',
-        'legal.cookies.desc': 'This website does not use advertising tracking cookies. Traffic monitoring via Google Search Console, as well as strictly necessary technical cookies, may be used to ensure a better user experience.'
+        'legal.cookies.desc': 'This website does not use advertising tracking cookies. Traffic monitoring via Google Search Console, as well as strictly necessary technical cookies, may be used to ensure a better user experience.',
+        'error404.title': 'Page not found',
+        'error404.desc': 'The page you are looking for does not exist or has been moved.',
+        'error404.back': 'Back to home'
     }
 };
 
@@ -1101,7 +1109,10 @@ function applyLanguage(lang) {
 
     const dict = translations[lang];
     const isLegalPage = Boolean(document.querySelector('[data-i18n="legal.title"]'));
-    document.title = isLegalPage ? dict['page.title.legal'] : dict['page.title.home'];
+    const is404Page = Boolean(document.querySelector('[data-i18n="error404.title"]'));
+    document.title = isLegalPage
+        ? dict['page.title.legal']
+        : (is404Page ? dict['page.title.404'] : dict['page.title.home']);
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
