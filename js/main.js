@@ -204,7 +204,7 @@ const workSubtitleContainerEl = workSubtitleTextEl ? workSubtitleTextEl.parentEl
 const workGithubBtnEl = document.getElementById('work-github-btn');
 const expTimelineEl = document.getElementById('experience-timeline');
 const expStepEls = expTimelineEl ? Array.from(expTimelineEl.querySelectorAll('.h-timeline-item')) : [];
-const prefersReducedMotionGlobal = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefersReducedMotionGlobal = false;
 let onHeroVisibilityChange = null;
 let updateCustomCursorColor = null;
 let lastHeroScrollProgress = 0;
@@ -392,7 +392,7 @@ window.addEventListener('resize', () => {
 }, { passive: true });
 
 function initSmoothScroll() {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = false;
     const isTouchOnly = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
     let currentY = window.scrollY;
@@ -1508,7 +1508,7 @@ function initFlutedGlassShader(canvasId, variant = 'hero') {
     let isCanvasVisible = variant === 'hero';
     let rafId = null;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = false;
 
     function resize() {
         currentDpr = Math.min(window.devicePixelRatio || 1, 2);

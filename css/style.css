@@ -1261,12 +1261,6 @@ body {
   text-align: center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-orb {
-    animation: none;
-  }
-}
-
 .hero-title {
   font-family: var(--font-sans);
   font-size: clamp(0.9rem, 1.5vw, 1.15rem);
@@ -1974,16 +1968,6 @@ body {
 .h-timeline-alongside-item span {
   font-size: 0.85rem;
   color: var(--muted-foreground);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .h-timeline-place,
-  .h-timeline-meta,
-  .h-timeline-desc,
-  .h-timeline-alongside {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .skills-grid {
@@ -2751,15 +2735,6 @@ body {
 .fade-up.visible {
   opacity: 1;
   transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fade-up,
-  .slide-in-left {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 }
 
 .slide-in-left {
