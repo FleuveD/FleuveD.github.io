@@ -2247,18 +2247,29 @@ body {
 
 .ios-folders-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.65rem 1rem;
+  grid-template-columns: repeat(2, minmax(0, 150px));
+  justify-content: center;
+  gap: 1.65rem clamp(1.35rem, 5vw, 2.75rem);
   align-items: start;
   transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1),
               filter 0.36s ease,
               opacity 0.36s ease;
 }
 
-@media (min-width: 640px) {
+/* Avant le mobile : 2 lignes de 3 dès que 6 dossiers sur une ligne
+   resserreraient trop l'espacement (dossiers max 138px). */
+@media (min-width: 768px) {
+  .ios-folders-row {
+    grid-template-columns: repeat(3, minmax(0, 158px));
+    gap: 2rem clamp(2rem, 4.5vw, 3.25rem);
+  }
+}
+
+@media (min-width: 1100px) {
   .ios-folders-row {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: clamp(0.85rem, 2.2vw, 2.25rem);
+    justify-content: stretch;
+    gap: clamp(1.25rem, 2.2vw, 2.25rem);
   }
 }
 
