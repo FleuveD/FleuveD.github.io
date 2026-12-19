@@ -25,6 +25,7 @@ const translations = {
         'menu.home': 'Accueil',
         'menu.work': 'Mon travail',
         'menu.about': 'Qui suis-je ?',
+        'menu.skills': 'Mes compétences',
         'menu.experience': 'Mon parcours',
         'menu.contact': 'Contact',
         'hero.title': 'Salut! Je suis <span class="text-gradient">Flavien Devallan</span>',
@@ -47,6 +48,7 @@ const translations = {
         'about.statusValue': 'Stage 10–12 sem. · Avril 2027',
         'about.cvDownload': 'Télécharger mon CV',
         'about.cvView': 'Consulter le CV',
+        'skills.title': 'Mes compétences',
         'exp.title': 'Mon parcours',
         'exp.1.place': 'Lycée Auguste Pavie',
         'exp.1.role': 'BAC Général',
@@ -95,6 +97,7 @@ const translations = {
         'menu.home': 'Home',
         'menu.work': 'My work',
         'menu.about': 'Who am I?',
+        'menu.skills': 'My skills',
         'menu.experience': 'My background',
         'menu.contact': 'Contact',
         'hero.title': 'Hi! I\'m <span class="text-gradient">Flavien Devallan</span>',
@@ -117,6 +120,7 @@ const translations = {
         'about.statusValue': '10–12 wk internship · April 2027',
         'about.cvDownload': 'Download my CV',
         'about.cvView': 'View CV',
+        'skills.title': 'My skills',
         'exp.title': 'My background',
         'exp.1.place': 'Lycée Auguste Pavie',
         'exp.1.role': 'General Baccalaureate',
@@ -525,6 +529,12 @@ function initSmoothScroll() {
                     modalIsAnimating = true;
                     modalRafId = requestAnimationFrame(modalTick);
                 }
+                return;
+            }
+
+            const folderModalEl = document.getElementById('ios-folder-modal');
+            if (folderModalEl && folderModalEl.classList.contains('is-open')) {
+                e.preventDefault();
                 return;
             }
 
@@ -1149,6 +1159,368 @@ function initWorkProximityAndCursor() {
 renderWorkScatter();
 initWorkProximityAndCursor();
 
+const devicon = (name, variant = 'original') =>
+    `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${name}/${name}-${variant}.svg`;
+const lobeIcon = (name) =>
+    `https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/${name}.svg`;
+
+const skillImg = (src, alt) =>
+    `<img src="${src}" alt="${alt}" loading="lazy" decoding="async" draggable="false">`;
+
+const skillIcons = {
+    HTML: {
+        bg: '#fff3ee',
+        html: skillImg(devicon('html5'), 'HTML')
+    },
+    CSS: {
+        bg: '#eef6ff',
+        html: skillImg(devicon('css3'), 'CSS')
+    },
+    SCSS: {
+        bg: '#fdf0f6',
+        html: skillImg(devicon('sass'), 'SCSS')
+    },
+    JS: {
+        bg: '#fefbe6',
+        html: skillImg(devicon('javascript'), 'JS')
+    },
+    PHP: {
+        bg: '#f2f2fa',
+        html: skillImg(devicon('php'), 'PHP')
+    },
+    Bootstrap: {
+        bg: '#f4effc',
+        html: skillImg(devicon('bootstrap'), 'Bootstrap')
+    },
+    SQL: {
+        bg: '#eef7fe',
+        html: skillImg(devicon('azuresqldatabase'), 'SQL')
+    },
+    MySQL: {
+        bg: '#edf7f9',
+        html: skillImg(devicon('mysql'), 'MySQL')
+    },
+    PostgreSQL: {
+        bg: '#eef4fa',
+        html: skillImg(devicon('postgresql'), 'PostgreSQL')
+    },
+    SQLite: {
+        bg: '#eef6fc',
+        html: skillImg(devicon('sqlite'), 'SQLite')
+    },
+    UML: {
+        bg: '#f1f2f9',
+        html: skillImg(devicon('unifiedmodelinglanguage'), 'UML')
+    },
+    'Tutorial D': {
+        bg: '#fdf2eb',
+        html: `<svg viewBox="0 0 24 24" fill="none" stroke="#D96314" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.8" rx="7" ry="2.6" fill="#D96314" fill-opacity="0.16"/><path d="M5 5.8v12.4c0 1.45 3.13 2.6 7 2.6s7-1.15 7-2.6V5.8"/><path d="M5 12c0 1.45 3.13 2.6 7 2.6s7-1.15 7-2.6"/></svg>`
+    },
+    Python: {
+        bg: '#f2f7fc',
+        html: skillImg(devicon('python'), 'Python')
+    },
+    Java: {
+        bg: '#fff5ee',
+        html: skillImg(devicon('java'), 'Java')
+    },
+    C: {
+        bg: '#eef5fb',
+        html: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.2 3.5 7.1v9.8L12 21.8l8.5-4.9V7.1L12 2.2z" fill="#659AD2"/><path d="M12 12 3.5 16.9 12 21.8l8.5-4.9V7.1L12 12z" fill="#004482"/><path d="M20.5 7.1 12 12l8.5 4.9V7.1z" fill="#00599C"/><path d="M15.4 13.8a3.9 3.9 0 1 1 0-3.6l2.3-1.3a6.5 6.5 0 1 0 0 6.2l-2.3-1.3z" fill="#fff"/></svg>`
+    },
+    Bash: {
+        bg: '#eff3f0',
+        html: skillImg(devicon('bash'), 'Bash')
+    },
+    Numpy: {
+        bg: '#edf7fb',
+        html: skillImg(devicon('numpy'), 'Numpy')
+    },
+    FXML: {
+        bg: '#fff4ed',
+        html: `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.5" width="17.6" height="15" rx="2.6" stroke="#1F245A" stroke-width="1.7" fill="#1F245A" fill-opacity="0.06"/><line x1="3.2" y1="8.8" x2="20.8" y2="8.8" stroke="#1F245A" stroke-width="1.5"/><path d="m9.4 12-2.2 2.2 2.2 2.2M14.6 12l2.2 2.2-2.2 2.2M12.8 11.4l-1.6 5.6" stroke="#D96314" stroke-width="1.7"/></svg>`
+    },
+    Git: {
+        bg: '#fef1ee',
+        html: skillImg(devicon('git'), 'Git')
+    },
+    Docker: {
+        bg: '#eef7fe',
+        html: skillImg('https://cdn.simpleicons.org/docker/1D63ED', 'Docker')
+    },
+    Figma: {
+        bg: '#f8f5ff',
+        html: skillImg(devicon('figma'), 'Figma')
+    },
+    Jira: {
+        bg: '#eef4ff',
+        html: skillImg(devicon('jira'), 'Jira')
+    },
+    GitHub: {
+        bg: '#f4f4f6',
+        html: skillImg(devicon('github'), 'GitHub')
+    },
+    GitLab: {
+        bg: '#fff3ee',
+        html: skillImg(devicon('gitlab'), 'GitLab')
+    },
+    Antigravity: {
+        bg: '#f2f7ff',
+        html: skillImg(lobeIcon('antigravity-color'), 'Antigravity')
+    },
+    Claude: {
+        bg: '#fdf4ef',
+        html: skillImg(lobeIcon('claude-color'), 'Claude')
+    },
+    Codex: {
+        bg: '#eefaf6',
+        html: skillImg(lobeIcon('openai'), 'Codex')
+    },
+    Cursor: {
+        bg: '#f2f3f7',
+        html: skillImg(lobeIcon('cursor'), 'Cursor')
+    },
+    Skills: {
+        bg: '#eff3fa',
+        html: `<svg viewBox="0 0 24 24" fill="none" stroke="#1F245A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" fill="#0875CC" fill-opacity="0.12"/><path d="M14 3v5h5"/><line x1="8.5" y1="12.5" x2="15.5" y2="12.5" stroke="#0875CC"/><line x1="8.5" y1="16" x2="13.5" y2="16" stroke="#0875CC"/></svg>`
+    },
+    'Prompt Engineering': {
+        bg: '#fdf3ec',
+        html: `<svg viewBox="0 0 24 24" fill="none" stroke="#D96314" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="#D96314" fill-opacity="0.16"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+    },
+    MacOS: {
+        bg: '#f4f4f6',
+        html: skillImg(devicon('apple'), 'MacOS')
+    },
+    Linux: {
+        bg: '#f9f6ee',
+        html: skillImg(devicon('linux'), 'Linux')
+    },
+    Windows: {
+        bg: '#edf6fd',
+        html: skillImg(devicon('windows11'), 'Windows')
+    }
+};
+
+const skillFolders = [
+    {
+        name: { fr: 'Web', en: 'Web' },
+        items: ['HTML', 'CSS', 'SCSS', 'JS', 'PHP', 'Bootstrap']
+    },
+    {
+        name: { fr: 'Base de données', en: 'Databases' },
+        items: ['SQL', 'MySQL', 'PostgreSQL', 'SQLite', 'UML', 'Tutorial D']
+    },
+    {
+        name: { fr: 'Langages et scripting', en: 'Languages & scripting' },
+        items: ['Python', 'Java', 'C', 'Bash', 'Numpy', 'FXML']
+    },
+    {
+        name: { fr: 'Outils', en: 'Tools' },
+        items: ['Git', 'Docker', 'Figma', 'Jira', 'GitHub', 'GitLab']
+    },
+    {
+        name: { fr: 'IA', en: 'AI' },
+        items: ['Antigravity', 'Claude', 'Codex', 'Cursor', 'Skills', 'Prompt Engineering']
+    },
+    {
+        name: { fr: "Systèmes d'exploitation", en: 'Operating Systems' },
+        items: ['MacOS', 'Linux', 'Windows']
+    }
+];
+
+const iosFoldersRow = document.getElementById('ios-folders-row');
+const iosFolderModal = document.getElementById('ios-folder-modal');
+const iosFolderBackdrop = document.getElementById('ios-folder-backdrop');
+const iosFolderOpenBox = document.getElementById('ios-folder-open-box');
+const iosFolderMorphPreview = document.getElementById('ios-folder-morph-preview');
+const iosFolderOpenGrid = document.getElementById('ios-folder-open-grid');
+const iosFolderModalTitle = document.getElementById('ios-folder-modal-title');
+
+let activeFolderIdx = null;
+let isClosingFolder = false;
+let folderCloseTimer = null;
+
+function buildAppIconMarkup(skillName, isMini = false) {
+    const icon = skillIcons[skillName] || { bg: '#ffffff', html: '' };
+    const cls = isMini ? 'ios-mini-app' : 'ios-app-icon';
+    return `<span class="${cls}" style="--app-bg: ${icon.bg};">${icon.html}</span>`;
+}
+
+function renderSkillFolders() {
+    if (!iosFoldersRow) return;
+    iosFoldersRow.innerHTML = skillFolders.map((folder, index) => `
+        <div class="ios-folder fade-up" data-folder-index="${index}" style="--reveal-delay: ${index * 65}ms;">
+            <button type="button" class="ios-folder-box" aria-label="${folder.name[currentLang]}">
+                <span class="ios-folder-mini-grid" aria-hidden="true">
+                    ${folder.items.slice(0, 9).map(item => buildAppIconMarkup(item, true)).join('')}
+                </span>
+            </button>
+            <span class="ios-folder-label">${folder.name[currentLang]}</span>
+        </div>
+    `).join('');
+
+    iosFoldersRow.querySelectorAll('.ios-folder.fade-up').forEach(el => {
+        observer.observe(el);
+    });
+
+    iosFoldersRow.querySelectorAll('.ios-folder-box').forEach((box, index) => {
+        box.addEventListener('click', () => {
+            openSkillFolder(index);
+        });
+    });
+}
+
+function computeFolderMorphTransform(sourceBtn) {
+    if (!sourceBtn || !iosFolderOpenBox) return 'translate3d(0, 0, 0) scale(0.3)';
+    const sourceBox = sourceBtn.querySelector('.ios-folder-box');
+    if (!sourceBox) return 'translate3d(0, 0, 0) scale(0.3)';
+
+    const sRect = sourceBox.getBoundingClientRect();
+    const tRect = iosFolderOpenBox.getBoundingClientRect();
+    const dx = (sRect.left + sRect.width / 2) - (tRect.left + tRect.width / 2);
+    const dy = (sRect.top + sRect.height / 2) - (tRect.top + tRect.height / 2);
+    const scale = sRect.width / Math.max(tRect.width, 1);
+
+    return `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+}
+
+function openSkillFolder(index) {
+    if (!iosFolderModal || !iosFolderOpenBox || !iosFolderOpenGrid || !iosFolderModalTitle) return;
+    const folder = skillFolders[index];
+    const sourceBtn = iosFoldersRow ? iosFoldersRow.querySelector(`[data-folder-index="${index}"]`) : null;
+    if (!folder || !sourceBtn) return;
+
+    if (folderCloseTimer) {
+        clearTimeout(folderCloseTimer);
+        folderCloseTimer = null;
+    }
+    if (activeFolderIdx !== null && activeFolderIdx !== index && iosFoldersRow) {
+        const prevBtn = iosFoldersRow.querySelector(`[data-folder-index="${activeFolderIdx}"]`);
+        if (prevBtn) prevBtn.classList.remove('is-source-hidden');
+    }
+    isClosingFolder = false;
+    activeFolderIdx = index;
+
+    iosFolderModalTitle.textContent = folder.name[currentLang];
+    if (iosFolderMorphPreview) {
+        iosFolderMorphPreview.innerHTML = `
+            <span class="ios-folder-mini-grid">
+                ${folder.items.slice(0, 9).map(item => buildAppIconMarkup(item, true)).join('')}
+            </span>
+        `;
+    }
+    iosFolderOpenGrid.innerHTML = folder.items.slice(0, 9).map(item => `
+        <div class="ios-app-item">
+            ${buildAppIconMarkup(item, false)}
+            <span class="ios-app-name">${item}</span>
+        </div>
+    `).join('');
+
+    iosFolderOpenBox.classList.remove('is-animating');
+    iosFolderOpenBox.style.transform = 'none';
+    iosFolderOpenBox.style.borderRadius = '';
+
+    iosFolderModal.classList.remove('is-closing', 'is-visible');
+    iosFolderModal.classList.add('is-open');
+    iosFolderModal.setAttribute('aria-hidden', 'false');
+
+    const startTransform = computeFolderMorphTransform(sourceBtn);
+    iosFolderOpenBox.style.transform = startTransform;
+    void iosFolderOpenBox.offsetWidth;
+
+    sourceBtn.classList.add('is-source-hidden');
+    if (iosFoldersRow) iosFoldersRow.classList.add('is-dimmed');
+
+    iosFolderOpenBox.classList.add('is-animating');
+    iosFolderModal.classList.add('is-visible');
+    iosFolderOpenBox.style.transform = 'translate3d(0, 0, 0) scale(1)';
+}
+
+function closeSkillFolder() {
+    if (!iosFolderModal || activeFolderIdx === null || isClosingFolder) return;
+    isClosingFolder = true;
+
+    const sourceBtn = iosFoldersRow ? iosFoldersRow.querySelector(`[data-folder-index="${activeFolderIdx}"]`) : null;
+    const computedStyle = getComputedStyle(iosFolderOpenBox);
+    const currentTransform = computedStyle.transform;
+    const currentRadius = computedStyle.borderRadius;
+
+    iosFolderOpenBox.classList.remove('is-animating');
+    iosFolderOpenBox.style.transform = 'none';
+    void iosFolderOpenBox.offsetWidth;
+
+    const endTransform = computeFolderMorphTransform(sourceBtn);
+
+    iosFolderOpenBox.style.transform = (currentTransform && currentTransform !== 'none')
+        ? currentTransform
+        : 'translate3d(0, 0, 0) scale(1)';
+    iosFolderOpenBox.style.borderRadius = currentRadius;
+    void iosFolderOpenBox.offsetWidth;
+
+    let finished = false;
+    const finalizeClose = () => {
+        if (finished) return;
+        finished = true;
+        if (folderCloseTimer) {
+            clearTimeout(folderCloseTimer);
+            folderCloseTimer = null;
+        }
+        if (sourceBtn) sourceBtn.classList.remove('is-source-hidden');
+        iosFolderModal.classList.remove('is-open', 'is-closing', 'is-visible');
+        iosFolderModal.setAttribute('aria-hidden', 'true');
+        iosFolderOpenBox.classList.remove('is-animating');
+        iosFolderOpenBox.style.transform = '';
+        iosFolderOpenBox.style.borderRadius = '';
+        activeFolderIdx = null;
+        isClosingFolder = false;
+    };
+
+    iosFolderOpenBox.addEventListener('transitionend', function onEnd(e) {
+        if (e.target !== iosFolderOpenBox || e.propertyName !== 'transform') return;
+        iosFolderOpenBox.removeEventListener('transitionend', onEnd);
+        finalizeClose();
+    });
+
+    requestAnimationFrame(() => {
+        if (!isClosingFolder) return;
+        iosFolderModal.classList.remove('is-visible');
+        iosFolderModal.classList.add('is-closing');
+        if (iosFoldersRow) iosFoldersRow.classList.remove('is-dimmed');
+
+        iosFolderOpenBox.classList.add('is-animating');
+        iosFolderOpenBox.style.borderRadius = '';
+        iosFolderOpenBox.style.transform = endTransform;
+        folderCloseTimer = setTimeout(finalizeClose, 500);
+    });
+}
+
+if (iosFolderModal) {
+    if (iosFolderBackdrop) {
+        iosFolderBackdrop.addEventListener('click', closeSkillFolder);
+    }
+    iosFolderModal.addEventListener('click', (e) => {
+        if (e.target === iosFolderModal) {
+            closeSkillFolder();
+        }
+    });
+    iosFolderModal.addEventListener('touchmove', (e) => {
+        if (iosFolderModal.classList.contains('is-open')) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+    document.addEventListener('keydown', (e) => {
+        if (!iosFolderModal.classList.contains('is-open')) return;
+        if (e.key === 'Escape') {
+            closeSkillFolder();
+        } else if (['Space', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
+            e.preventDefault();
+        }
+    });
+}
+
+renderSkillFolders();
+
 window.addEventListener('load', () => {
     computeWorkSlotOffsets();
     fitWorkCardTitles();
@@ -1221,6 +1593,23 @@ function applyLanguage(lang) {
 
     if (activeProjectIdx !== null) {
         renderModalContent();
+    }
+
+    if (iosFoldersRow) {
+        iosFoldersRow.querySelectorAll('.ios-folder').forEach(folderEl => {
+            const idx = Number(folderEl.dataset.folderIndex);
+            const folder = skillFolders[idx];
+            if (folder) {
+                const label = folderEl.querySelector('.ios-folder-label');
+                if (label) label.textContent = folder.name[lang];
+                const box = folderEl.querySelector('.ios-folder-box');
+                if (box) box.setAttribute('aria-label', folder.name[lang]);
+            }
+        });
+    }
+
+    if (activeFolderIdx !== null && iosFolderModalTitle && skillFolders[activeFolderIdx]) {
+        iosFolderModalTitle.textContent = skillFolders[activeFolderIdx].name[lang];
     }
 }
 

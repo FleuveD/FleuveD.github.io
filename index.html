@@ -140,6 +140,7 @@
                 <a href="#hero" data-i18n="menu.home">Accueil</a>
                 <a href="#work" data-i18n="menu.work">Mon travail</a>
                 <a href="#about" data-i18n="menu.about">Qui suis-je ?</a>
+                <a href="#skills" data-i18n="menu.skills">Mes compétences</a>
                 <a href="#experience" data-i18n="menu.experience">Mon parcours</a>
                 <a href="#contact" data-i18n="menu.contact">Contact</a>
             </div>
@@ -264,6 +265,15 @@
                             <span data-i18n="about.cvView">Consulter le CV</span>
                         </a>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="section skills-section">
+            <div class="container skills-container">
+                <div class="section-content">
+                    <h2 class="section-title fade-up" data-i18n="skills.title">Mes compétences</h2>
+                    <div class="ios-folders-row" id="ios-folders-row"></div>
                 </div>
             </div>
         </section>
@@ -414,6 +424,18 @@
         </div>
     </div>
 
+    <div class="ios-folder-modal" id="ios-folder-modal" role="dialog" aria-modal="true"
+        aria-labelledby="ios-folder-modal-title" aria-hidden="true">
+        <div class="ios-folder-backdrop" id="ios-folder-backdrop"></div>
+        <div class="ios-folder-stage" id="ios-folder-stage">
+            <h3 class="ios-folder-modal-title" id="ios-folder-modal-title"></h3>
+            <div class="ios-folder-open-box" id="ios-folder-open-box">
+                <div class="ios-folder-morph-preview" id="ios-folder-morph-preview" aria-hidden="true"></div>
+                <div class="ios-folder-open-grid" id="ios-folder-open-grid"></div>
+            </div>
+        </div>
+    </div>
+
     <footer class="footer" id="footer">
         <div class="footer-bg" aria-hidden="true">
             <canvas class="footer-canvas" id="footer-canvas"></canvas>
@@ -432,6 +454,7 @@
                         <li><a href="#hero" class="footer-link" data-i18n="menu.home">Accueil</a></li>
                         <li><a href="#work" class="footer-link" data-i18n="menu.work">Mon travail</a></li>
                         <li><a href="#about" class="footer-link" data-i18n="menu.about">Qui suis-je ?</a></li>
+                        <li><a href="#skills" class="footer-link" data-i18n="menu.skills">Mes compétences</a></li>
                         <li><a href="#experience" class="footer-link" data-i18n="menu.experience">Mon parcours</a></li>
                         <li><a href="#contact" class="footer-link" data-i18n="menu.contact">Contact</a></li>
                     </ul>

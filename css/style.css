@@ -2225,64 +2225,361 @@ body {
 }
 
 .skills-section {
-  padding: 5rem 0;
+  position: relative;
+  z-index: 20;
+  background-color: var(--background);
+  padding: 5.5rem 0;
 }
 
-.skills-grid {
+.skills-container {
+  width: 100%;
+  max-width: 1400px;
+  padding: 0 clamp(1.5rem, 4vw, 4rem);
+}
+
+.skills-section .section-title {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+  margin-bottom: 3rem;
+}
+
+.ios-folders-row {
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
-  gap: 2rem;
-  margin-top: 3rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.65rem 1rem;
+  align-items: start;
+  transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1),
+              filter 0.36s ease,
+              opacity 0.36s ease;
 }
 
-@media (min-width: 768px) {
-  .skills-grid {
-    grid-template-columns: repeat(2, 1fr);
+@media (min-width: 640px) {
+  .ios-folders-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(0.85rem, 2.2vw, 2.25rem);
   }
 }
 
-.skill-category-card {
-  background-color: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-xl);
-  padding: 2rem;
+.ios-folders-row.is-dimmed {
+  filter: blur(4px);
+  opacity: 0.55;
 }
 
-.skill-category-title {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-bottom: 1.5rem;
+.ios-folder {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  width: 100%;
+  font-family: var(--font-sans);
   color: var(--foreground);
 }
 
-.skill-category-title svg {
-  color: var(--primary);
+.ios-folder-box {
+  position: relative;
+  width: 100%;
+  max-width: 138px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border-radius: 23.5%;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(238, 236, 235, 0.78) 100%);
+  border: 1px solid rgba(31, 36, 90, 0.11);
+  box-shadow:
+    0 10px 28px rgba(31, 36, 90, 0.06),
+    0 2px 6px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
 }
 
-.skill-tags {
+.ios-folder-box:hover,
+.ios-folder-box:focus-visible {
+  transform: translateY(-4px) scale(1.03);
+  border-color: rgba(8, 117, 204, 0.32);
+  box-shadow:
+    0 16px 36px rgba(8, 117, 204, 0.12),
+    0 6px 14px rgba(31, 36, 90, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.ios-folder-box:active {
+  transform: scale(0.93);
+  transition-duration: 0.12s;
+}
+
+.ios-folder.is-source-hidden .ios-folder-box {
+  opacity: 0;
+  transform: none !important;
+  transition: none;
+  pointer-events: none;
+}
+
+.ios-folder-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 5%;
+  width: 100%;
+  height: 100%;
+  padding: 13.5%;
+}
+
+.ios-mini-app {
+  width: 100%;
+  height: 100%;
+  border-radius: 25%;
+  background: var(--app-bg, #ffffff);
+  border: 1px solid rgba(31, 36, 90, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 12%;
+  overflow: hidden;
 }
 
-.skill-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background-color: transparent;
+.ios-mini-app svg,
+.ios-mini-app img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.ios-folder-label {
+  margin-top: 0.72rem;
+  font-size: clamp(0.78rem, 0.95vw, 0.92rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
   color: var(--foreground);
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  transition: opacity 0.18s ease, color 0.2s ease;
+}
+
+.ios-folder-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.ios-folder-modal.is-open {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.ios-folder-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(245, 244, 246, 0.68);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  opacity: 0;
+  transition: opacity 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ios-folder-modal.is-visible .ios-folder-backdrop {
+  opacity: 1;
+}
+
+.ios-folder-modal.is-closing .ios-folder-backdrop {
+  opacity: 0;
+  transition-duration: 0.3s;
+}
+
+.ios-folder-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(90vw, 72vh, 450px);
+  pointer-events: none;
+}
+
+.ios-folder-modal-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
   font-weight: 400;
-  transition: color 0.2s;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--foreground);
+  text-align: center;
+  margin-bottom: clamp(1rem, 2.4vh, 1.55rem);
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.92);
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+              transform 0.42s cubic-bezier(0.22, 1.08, 0.36, 1) 0.06s;
+  pointer-events: auto;
 }
 
-.skill-tag:hover {
-  color: var(--muted-foreground);
+.ios-folder-modal.is-visible .ios-folder-modal-title {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.ios-folder-modal.is-closing .ios-folder-modal-title {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.94);
+  transition: opacity 0.16s ease, transform 0.22s ease;
+}
+
+.ios-folder-open-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: clamp(1.85rem, 6vw, 2.45rem);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(242, 240, 239, 0.86) 100%);
+  border: 1px solid rgba(31, 36, 90, 0.12);
+  box-shadow:
+    0 32px 84px rgba(31, 36, 90, 0.16),
+    0 8px 24px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  padding: clamp(1.1rem, 3.4vw, 1.85rem);
+  overflow: hidden;
+  pointer-events: auto;
+  transform-origin: center center;
+  will-change: transform, border-radius;
+}
+
+.ios-folder-open-box.is-animating {
+  transition: transform 0.44s cubic-bezier(0.32, 0.72, 0, 1),
+              border-radius 0.44s cubic-bezier(0.32, 0.72, 0, 1),
+              box-shadow 0.44s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ios-folder-modal.is-closing .ios-folder-open-box.is-animating {
+  border-radius: 23.5%;
+  box-shadow:
+    0 10px 28px rgba(31, 36, 90, 0.06),
+    0 2px 6px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+              border-radius 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+              box-shadow 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ios-folder-morph-preview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ios-folder-modal.is-closing .ios-folder-morph-preview {
+  opacity: 1;
+  transition: opacity 0.22s ease 0.08s;
+}
+
+.ios-folder-open-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.6rem, 2.1vw, 1.05rem) clamp(0.45rem, 1.5vw, 0.85rem);
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+}
+
+.ios-folder-modal.is-closing .ios-folder-open-grid {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.ios-app-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.38rem;
+  min-width: 0;
+  user-select: none;
+}
+
+.ios-app-icon {
+  width: clamp(48px, 16.5vw, 78px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 23.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14%;
+  background: var(--app-bg, #ffffff);
+  border: 1px solid rgba(31, 36, 90, 0.09);
+  box-shadow:
+    0 6px 16px rgba(31, 36, 90, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  overflow: hidden;
+  transition: transform 0.26s cubic-bezier(0.22, 1.2, 0.36, 1),
+              box-shadow 0.24s ease;
+}
+
+.ios-app-item:hover .ios-app-icon {
+  transform: scale(1.07) translateY(-2px);
+  box-shadow:
+    0 12px 26px rgba(31, 36, 90, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.ios-app-item:active .ios-app-icon {
+  transform: scale(0.92);
+  transition-duration: 0.1s;
+}
+
+.ios-app-icon svg,
+.ios-app-icon img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
+.ios-app-name {
+  font-size: clamp(0.66rem, 1.7vw, 0.76rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  color: var(--foreground);
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.24s ease 0.15s,
+              transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+.ios-folder-modal.is-visible .ios-app-name {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ios-folder-modal.is-closing .ios-app-name {
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.1s ease, transform 0.1s ease;
 }
 
 .contact-section {
