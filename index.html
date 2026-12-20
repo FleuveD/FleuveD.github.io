@@ -34,13 +34,13 @@
     <meta name="twitter:description"
         content="Portfolio de Flavien Devallan, étudiant en BUT Informatique à l'IUT de Lannion : projets, compétences en développement web, logiciel, bases de données et IA.">
     <meta name="twitter:image" content="https://fleuved.github.io/assets/photo_profil.png">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preload" href="js/main.js" as="script" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..800;1,300..800&family=Mona+Sans:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&display=swap"
-        rel="stylesheet">
-
-    <link rel="stylesheet" href="css/style.css">
+        rel="stylesheet" media="print" onload="this.media='all'">
 
     <script type="application/ld+json">
     {
@@ -98,7 +98,8 @@
     </script>
 </head>
 
-<body>
+<body class="hero-intro">
+    <script>document.body.classList.add('hero-pending');</script>
 
     <div class="animated-bg">
         <div class="blob blob-1"></div>
@@ -219,7 +220,7 @@
 
                         <div class="about-photo-col fade-up" style="--reveal-delay: 120ms;">
                             <div class="about-photo-frame">
-                                <img src="assets/photo_profil.png" alt="Flavien Devallan" class="about-photo">
+                                <img src="assets/photo_profil.png" alt="Flavien Devallan" class="about-photo" loading="lazy" decoding="async">
                             </div>
                         </div>
                     </div>
@@ -437,9 +438,7 @@
     </div>
 
     <footer class="footer" id="footer">
-        <div class="footer-bg" aria-hidden="true">
-            <canvas class="footer-canvas" id="footer-canvas"></canvas>
-        </div>
+        <div class="footer-bg" aria-hidden="true"></div>
         <div class="container footer-container">
             <div class="footer-grid">
                 <div class="footer-brand">
@@ -483,7 +482,7 @@
         </div>
     </footer>
 
-    <script src="js/main.js"></script>
+    <script src="js/main.js" onerror="document.body.classList.remove('hero-pending')"></script>
 </body>
 
 </html>

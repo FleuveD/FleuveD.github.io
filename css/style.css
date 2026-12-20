@@ -1059,6 +1059,7 @@ body {
 }
 
 .hero-section {
+  background-color: #fff;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -1069,6 +1070,81 @@ body {
   padding: 0;
   z-index: 1;
   overflow: hidden;
+}
+
+@keyframes work-shadow-in {
+  from { box-shadow: none; }
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--intro-offset);
+  }
+}
+
+.hero-bg {
+  --diffusion-ms: 9360;
+  --diffusion-duration: calc(var(--diffusion-ms) * 1ms);
+}
+
+.hero-intro {
+  --text-delay: 1.05s;
+  --text-duration: 0.5s;
+}
+
+.hero-intro .work-section {
+  animation: work-shadow-in var(--text-duration) ease-out backwards;
+}
+
+.hero-intro .hero-content {
+  --intro-offset: 18px;
+  animation: hero-enter var(--text-duration) ease-out var(--text-delay) backwards;
+}
+
+.hero-intro .nav-container {
+  --intro-offset: -12px;
+  animation: hero-enter 0.4s ease-out calc(var(--text-delay) + var(--text-duration)) backwards;
+}
+
+/* Without WebGL, move the crest across the glass and let the blue flow back. */
+@keyframes hero-diffusion {
+  from { mask-position: 95% 0; }
+  24.615% { mask-position: 85% 89%; }
+  35.385% { mask-position: 20% 96%; }
+  57.87% { mask-position: 45% 78%; opacity: 1; }
+  80% { mask-position: 65% 89%; opacity: 0.45; }
+  to { mask-position: 50% 84%; opacity: 0; }
+}
+
+.hero-bg.is-diffusing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(160deg, #0879ce, #1499e0 55%, #065fb0);
+  mask-image: radial-gradient(ellipse 55% 50% at 50% 100%, transparent 25%, #000 100%);
+  mask-size: 180% 300%;
+  animation: hero-diffusion var(--diffusion-duration) ease-in-out forwards;
+}
+
+/* Keep the whole sequence on its first frame until the glass is ready. */
+.hero-pending :is(.hero-content, .nav-container, .work-section),
+.hero-intro .blob {
+  animation-play-state: paused;
+}
+
+.hero-pending .hero-bg,
+.hero-bg:not(.webgl-active) .hero-canvas,
+.footer-bg:not(.webgl-active) .footer-canvas {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro .hero-content,
+  .hero-intro .nav-container {
+    --intro-offset: 0px;
+  }
 }
 
 .hero-section::after {
@@ -1202,6 +1278,7 @@ body {
 .hero-fluted-glass {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background-image: repeating-linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.34) 0px,

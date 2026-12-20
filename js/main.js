@@ -1,9 +1,13 @@
 
 const urlLang = new URLSearchParams(window.location.search).get('lang');
-let currentLang = (urlLang === 'en' || urlLang === 'fr')
-    ? urlLang
-    : (localStorage.getItem('lang') === 'en' ? 'en' : 'fr');
-localStorage.setItem('lang', currentLang);
+let currentLang = urlLang;
+if (currentLang !== 'en' && currentLang !== 'fr') {
+    try {
+        currentLang = localStorage.getItem('lang') === 'en' ? 'en' : 'fr';
+    } catch {
+        currentLang = 'fr';
+    }
+}
 
 window.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('a[href*=".html"]').forEach(link => {
@@ -200,6 +204,27 @@ const navbar = document.getElementById('navbar');
 const animatedBg = document.querySelector('.animated-bg');
 const heroEl = document.getElementById('hero');
 const heroContentEl = document.querySelector('.hero-content');
+
+let diffusionStart = null;
+let diffusionDuration = 0;
+
+function startHeroIntro(now) {
+    diffusionStart = now;
+    document.body.classList.remove('hero-pending');
+}
+
+function finishHeroIntro() {
+    // The background wave continues independently after the navigation appears.
+    document.body.classList.remove('hero-intro', 'hero-pending');
+    navbar?.removeEventListener('animationend', onIntroEnd);
+    document.removeEventListener('focusin', finishHeroIntro);
+    initBelowFold();
+}
+
+function onIntroEnd(event) {
+    if (event.animationName === 'hero-enter') finishHeroIntro();
+}
+
 const workSectionEl = document.getElementById('work');
 const workStageEl = document.getElementById('work-stage');
 const workScatterEl = document.getElementById('work-scatter');
@@ -316,6 +341,7 @@ function updateWorkGithubButton(p) {
 
 function updateNavbarState() {
     if (!navbar) return;
+    if (window.scrollY > 0 && document.body.classList.contains('hero-intro')) finishHeroIntro();
     if (window.scrollY > 50) {
         navbar.classList.add('scrolled');
         if (animatedBg) animatedBg.classList.add('hidden');
@@ -377,8 +403,6 @@ function updateNavbarState() {
         updateCustomCursorColor();
     }
 }
-
-updateNavbarState();
 
 let scrollTicking = false;
 window.addEventListener('scroll', () => {
@@ -752,7 +776,7 @@ function renderWorkScatter() {
         <div class="work-slot work-slot--${index}">
             <button type="button" class="work-card work-card--${index}" data-project-index="${index}" aria-label="${proj.title[currentLang]}">
                 <div class="work-card-img-wrap">
-                    <img src="${proj.images[0]}" alt="${proj.title[currentLang]}" class="work-card-img" loading="lazy">
+                    <img src="${proj.images[0]}" alt="${proj.title[currentLang]}" class="work-card-img" loading="lazy" decoding="async">
                     <span class="work-card-hover-overlay" aria-hidden="true">
                         <span class="work-card-hover-text">${proj.title[currentLang]}</span>
                     </span>
@@ -1156,9 +1180,6 @@ function initWorkProximityAndCursor() {
     window.addEventListener('blur', resetCards);
 }
 
-renderWorkScatter();
-initWorkProximityAndCursor();
-
 const devicon = (name, variant = 'original') =>
     `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${name}/${name}-${variant}.svg`;
 const lobeIcon = (name) =>
@@ -1519,21 +1540,22 @@ if (iosFolderModal) {
     });
 }
 
-renderSkillFolders();
-
-window.addEventListener('load', () => {
-    computeWorkSlotOffsets();
-    fitWorkCardTitles();
-    updateNavbarState();
-});
-
-if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(fitWorkCardTitles);
+function initBelowFold() {
+    renderSkillFolders();
+    renderWorkScatter();
+    initWorkProximityAndCursor();
+    if (document.fonts) {
+        document.fonts.addEventListener('loadingdone', fitWorkCardTitles);
+    }
 }
 
 function applyLanguage(lang) {
     currentLang = lang;
-    localStorage.setItem('lang', lang);
+    try {
+        localStorage.setItem('lang', lang);
+    } catch {
+        // The current page still works when storage is disabled.
+    }
     document.documentElement.lang = lang;
 
     const dict = translations[lang];
@@ -1619,16 +1641,10 @@ if (langToggleBtn) {
     });
 }
 
-applyLanguage(currentLang);
-
-function initFlutedGlassShader(canvasId, variant = 'hero') {
-    const canvas = document.getElementById(canvasId);
-    if (!canvas) return;
-
+function createGlassRenderer(canvas, variant) {
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
         || canvas.getContext('experimental-webgl', { alpha: false });
     if (!gl) {
-        canvas.style.display = 'none';
         return;
     }
 
@@ -1731,6 +1747,7 @@ function initFlutedGlassShader(canvasId, variant = 'hero') {
         #endif
         varying vec2 v_uv;
         uniform float u_time;
+        uniform float u_diffusion;
 
         float hash21(vec2 p) {
             p = fract(p * vec2(123.34, 456.21));
@@ -1770,7 +1787,26 @@ function initFlutedGlassShader(canvasId, variant = 'hero') {
             float swell = wave1 + wave2 + wave3;
 
             vec2 q = uv + vec2((n1 - 0.5) * 0.08 + swell * 0.25, swell + (n2 - 0.5) * 0.06);
-            float yTilt = clamp(uv.y + (0.5 - uv.x) * 0.12 + swell + (n1 - 0.5) * 0.06, 0.0, 1.0);
+            float surface = uv.y + (0.5 - uv.x) * 0.12 + swell + (n1 - 0.5) * 0.06;
+            float yTilt = clamp(surface, 0.0, 1.0);
+
+            // A travelling crest overshoots, then the blue pushes back. Both waves
+            // decay to zero on top of the continuously moving background.
+            if (u_diffusion < 1.0) {
+                // Keep the initial rise intact, then slow and soften the return.
+                float travel = 0.14 * uv.x;
+                float phase = u_diffusion * 1.3 - travel;
+                phase -= 0.35 * max(phase - 0.36, 0.0);
+                float rise = smoothstep(0.0, 0.36, phase);
+                float envelope = smoothstep(0.15, 0.35, phase) * (1.0 - smoothstep(0.39, 0.85, phase));
+                envelope *= 1.0 - 0.15 * smoothstep(0.42, 0.55, phase);
+                float delay = 0.20 * max(phase - 0.35, 0.0);
+                float crest = 0.17 * cos((phase - delay - 0.35) * 15.708);
+                float counter = 0.065 * sin(uv.x * 7.0 + (phase + travel - delay) * 12.0 + n2);
+                float blue = 0.81 + 0.19 * yTilt;
+                float level = min(blue, mix(yTilt + 0.82, surface, rise));
+                yTilt = clamp(level + (counter - crest) * envelope, 0.0, 1.0);
+            }
 
             vec3 c0 = vec3(0.95, 0.66, 0.09);
             vec3 c1 = vec3(0.84, 0.33, 0.06);
@@ -1905,7 +1941,6 @@ function initFlutedGlassShader(canvasId, variant = 'hero') {
     const gradProgram = createProgram(vertexSource, gradientFragmentSource);
     const glassProgram = createProgram(vertexSource, glassFragmentSource);
     if (!gradProgram || !glassProgram) {
-        canvas.style.display = 'none';
         return;
     }
 
@@ -1923,7 +1958,6 @@ function initFlutedGlassShader(canvasId, variant = 'hero') {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gradTex, 0);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        canvas.style.display = 'none';
         return;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -1941,6 +1975,7 @@ function initFlutedGlassShader(canvasId, variant = 'hero') {
 
     const gradPosLoc = gl.getAttribLocation(gradProgram, 'a_position');
     const gradTimeLoc = gl.getUniformLocation(gradProgram, 'u_time');
+    const diffusionLoc = gl.getUniformLocation(gradProgram, 'u_diffusion');
 
     const glassPosLoc = gl.getAttribLocation(glassProgram, 'a_position');
     const glassTexLoc = gl.getUniformLocation(glassProgram, 'u_gradTex');
@@ -1948,84 +1983,15 @@ function initFlutedGlassShader(canvasId, variant = 'hero') {
     const glassMouseLoc = gl.getUniformLocation(glassProgram, 'u_mouse');
     const glassDprLoc = gl.getUniformLocation(glassProgram, 'u_dpr');
 
-    let targetMouse = { x: 0.5, y: 0.5 };
-    let currentMouse = { x: 0.5, y: 0.5 };
-    let currentDpr = Math.min(window.devicePixelRatio || 1, 2);
-    let isCanvasVisible = variant === 'hero';
-    let rafId = null;
-
-    const prefersReducedMotion = false;
-
-    function resize() {
-        currentDpr = Math.min(window.devicePixelRatio || 1, 2);
-        const width = Math.max(1, Math.floor(canvas.clientWidth * currentDpr));
-        const height = Math.max(1, Math.floor(canvas.clientHeight * currentDpr));
-        if (canvas.width !== width || canvas.height !== height) {
-            canvas.width = width;
-            canvas.height = height;
-        }
-    }
-
-    window.addEventListener('resize', resize, { passive: true });
-    resize();
-
-    if (canvas.parentElement) {
-        canvas.parentElement.classList.add('webgl-active');
-    }
-
-    if (variant === 'hero') {
-        const heroSection = document.getElementById('hero');
-        if (heroSection) {
-            onHeroVisibilityChange = (visible) => {
-                isCanvasVisible = visible;
-                if (isCanvasVisible && !document.hidden && !prefersReducedMotion && !rafId) {
-                    rafId = requestAnimationFrame(render);
-                }
-            };
-            onHeroVisibilityChange(window.scrollY < Math.max(heroSection.offsetHeight, window.innerHeight));
-        }
-    } else {
-        const visObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                isCanvasVisible = entry.isIntersecting;
-                if (isCanvasVisible && !document.hidden && !prefersReducedMotion && !rafId) {
-                    rafId = requestAnimationFrame(render);
-                }
-            });
-        }, { threshold: 0 });
-        visObserver.observe(canvas);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && isCanvasVisible && !prefersReducedMotion && !rafId) {
-            rafId = requestAnimationFrame(render);
-        }
-    });
-
-    if (!prefersReducedMotion) {
-        window.addEventListener('pointermove', (e) => {
-            targetMouse.x = e.clientX / window.innerWidth;
-            targetMouse.y = 1.0 - (e.clientY / window.innerHeight);
-        }, { passive: true });
-    }
-
-    const startTime = performance.now();
-
-    function render(now) {
-        rafId = null;
-        if (!isCanvasVisible || document.hidden) return;
-
-        currentMouse.x += (targetMouse.x - currentMouse.x) * 0.05;
-        currentMouse.y += (targetMouse.y - currentMouse.y) * 0.05;
-
-        const elapsed = prefersReducedMotion ? 0 : (now - startTime) * 0.00045;
-
+    return function drawGlass(elapsed, currentMouse, currentDpr, progress = 1) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
         gl.viewport(0, 0, gradSize, gradSize);
         gl.useProgram(gradProgram);
         gl.enableVertexAttribArray(gradPosLoc);
         gl.vertexAttribPointer(gradPosLoc, 2, gl.FLOAT, false, 0, 0);
         gl.uniform1f(gradTimeLoc, elapsed);
+        if (diffusionLoc) gl.uniform1f(diffusionLoc, progress);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -2040,17 +2006,99 @@ function initFlutedGlassShader(canvasId, variant = 'hero') {
         gl.uniform2f(glassMouseLoc, currentMouse.x, currentMouse.y);
         gl.uniform1f(glassDprLoc, currentDpr);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
+    };
+}
 
-        if (!prefersReducedMotion) {
+function initFlutedGlassShader(onFirstFrame) {
+    // The hero and footer never share the viewport. Reuse a single WebGL
+    // context so entering the timeline never triggers another GPU startup.
+    const heroCanvas = document.getElementById('hero-canvas');
+    const footerBg = document.querySelector('.footer-bg');
+    const canvas = heroCanvas || document.getElementById('footer-canvas');
+    if (!canvas) return;
+    const heroBg = heroCanvas?.parentElement;
+    const drawHero = heroCanvas && createGlassRenderer(canvas, 'hero');
+    const drawFooter = footerBg && createGlassRenderer(canvas, 'orange');
+    if (!drawHero && !drawFooter) return;
+
+    const targetMouse = { x: 0.5, y: 0.5 };
+    const currentMouse = { ...targetMouse };
+    const startTime = performance.now();
+    let dpr = 1;
+    let heroVisible = false;
+    let footerVisible = false;
+    let firstHeroFrame = true;
+    let rafId = null;
+
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+        const height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
+    }
+
+    function scheduleRender() {
+        if (!rafId && !document.hidden && (heroVisible || footerVisible)) {
             rafId = requestAnimationFrame(render);
         }
     }
 
-    rafId = requestAnimationFrame(render);
-}
+    function render(now) {
+        rafId = null;
+        if (document.hidden || (!heroVisible && !footerVisible)) return;
+        const bg = heroVisible ? heroBg : footerBg;
+        if (canvas.parentElement !== bg) {
+            canvas.className = heroVisible ? 'hero-canvas' : 'footer-canvas';
+            bg.appendChild(canvas);
+            resize();
+        }
 
-initFlutedGlassShader('hero-canvas', 'hero');
-initFlutedGlassShader('footer-canvas', 'orange');
+        currentMouse.x += (targetMouse.x - currentMouse.x) * 0.05;
+        currentMouse.y += (targetMouse.y - currentMouse.y) * 0.05;
+        const elapsed = (now - startTime) * 0.00045;
+        if (heroVisible) {
+            const progress = !diffusionDuration ? 1 : diffusionStart === null ? 0
+                : Math.min(1, (now - diffusionStart) / diffusionDuration);
+            drawHero(elapsed, currentMouse, dpr, progress);
+            if (firstHeroFrame) {
+                firstHeroFrame = false;
+                heroBg.classList.add('webgl-active');
+                requestAnimationFrame(onFirstFrame);
+            }
+        } else {
+            drawFooter(elapsed, currentMouse, dpr);
+            footerBg.classList.add('webgl-active');
+        }
+        scheduleRender();
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+    document.addEventListener('visibilitychange', scheduleRender);
+    window.addEventListener('pointermove', (e) => {
+        targetMouse.x = e.clientX / window.innerWidth;
+        targetMouse.y = 1.0 - e.clientY / window.innerHeight;
+    }, { passive: true });
+
+    if (drawHero) {
+        onHeroVisibilityChange = visible => {
+            heroVisible = visible;
+            scheduleRender();
+        };
+        onHeroVisibilityChange(window.scrollY < Math.max(heroEl.offsetHeight, window.innerHeight));
+    }
+    if (drawFooter) {
+        const observer = new IntersectionObserver(([entry]) => {
+            footerVisible = entry.isIntersecting;
+            scheduleRender();
+        });
+        observer.observe(footerBg);
+    }
+    return Boolean(drawHero);
+}
 
 function initCustomCursor() {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -2145,4 +2193,24 @@ function initCustomCursor() {
     });
 }
 
+const heroBg = heroEl?.querySelector('.hero-bg');
+const playIntro = heroBg && document.body.classList.contains('hero-intro')
+    && (!location.hash || location.hash === '#hero') && window.scrollY === 0;
+
+if (playIntro) {
+    diffusionDuration = Number(getComputedStyle(heroBg).getPropertyValue('--diffusion-ms'));
+    navbar.addEventListener('animationend', onIntroEnd);
+    document.addEventListener('focusin', finishHeroIntro);
+} else {
+    document.body.classList.remove('hero-intro', 'hero-pending');
+}
+
+if (!initFlutedGlassShader(startHeroIntro) && playIntro) {
+    heroBg.classList.add('is-diffusing');
+    heroBg.addEventListener('animationend', () => heroBg.classList.remove('is-diffusing'), { once: true });
+    startHeroIntro(performance.now());
+}
+applyLanguage(currentLang);
+updateNavbarState();
 initCustomCursor();
+if (!playIntro) initBelowFold();
