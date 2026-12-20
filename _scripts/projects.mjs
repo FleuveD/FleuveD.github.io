@@ -8,9 +8,27 @@ export const projects = [
         },
         tech: ['C'],
         images: [
-            'assets/img-skill/IMG_SKILL_1_1.png',
-            'assets/img-skill/IMG_SKILL_1_2.png',
-            'assets/img-skill/IMG_SKILL_1_3.png'
+            {
+                src: 'assets/img-skill/IMG_SKILL_1_1.webp',
+                alt: {
+                    fr: 'Niveau 3 du jeu Sokoban en C dans le terminal, avec les commandes et la légende des symboles',
+                    en: 'Level 3 of the Sokoban game written in C, with controls and a symbol key in the terminal'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_1_2.webp',
+                alt: {
+                    fr: 'Vue agrandie du niveau 3 de Sokoban avec le joueur en jaune et deux caisses bleues',
+                    en: 'Zoomed-in view of Sokoban level 3 with the player in yellow and two blue crates'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_1_3.webp',
+                alt: {
+                    fr: 'Grille du niveau 6 de Sokoban après 19 déplacements, avec plusieurs caisses sur leurs cibles',
+                    en: 'Sokoban level 6 after 19 moves, with several crates on their targets'
+                }
+            }
         ]
     },
     {
@@ -22,9 +40,27 @@ export const projects = [
         },
         tech: ['Python', 'GitHub'],
         images: [
-            'assets/img-skill/IMG_SKILL_2_1.png',
-            'assets/img-skill/IMG_SKILL_2_2.png',
-            'assets/img-skill/IMG_SKILL_2_3.png'
+            {
+                src: 'assets/img-skill/IMG_SKILL_2_1.webp',
+                alt: {
+                    fr: 'Parcours du cavalier calculé en Python et tracé en rouge sur un échiquier de 8 × 8 cases',
+                    en: 'Knight’s tour computed in Python and plotted in red on an 8 × 8 chessboard'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_2_2.webp',
+                alt: {
+                    fr: 'Cycle du cavalier reliant les 36 cases d’un échiquier de 6 × 6',
+                    en: 'Closed knight’s tour connecting all 36 squares of a 6 × 6 chessboard'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_2_3.webp',
+                alt: {
+                    fr: 'Parcours fermé du cavalier reliant les 64 cases d’un échiquier de 8 × 8',
+                    en: 'Closed knight’s tour connecting all 64 squares of an 8 × 8 chessboard'
+                }
+            }
         ],
         github: 'https://github.com/TMoq22/knights-tour'
     },
@@ -37,9 +73,27 @@ export const projects = [
         },
         tech: ['Bash', 'PHP', 'Docker', 'GitHub', 'Linux'],
         images: [
-            'assets/img-skill/IMG_SKILL_3_1.png',
-            'assets/img-skill/IMG_SKILL_3_2.png',
-            'assets/img-skill/IMG_SKILL_3_3.png'
+            {
+                src: 'assets/img-skill/IMG_SKILL_3_1.webp',
+                alt: {
+                    fr: 'Script PHP qui redimensionne les images et les convertit au format WebP',
+                    en: 'PHP script that resizes images and converts them to WebP'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_3_2.webp',
+                alt: {
+                    fr: 'Script Bash de validation des fichiers texte avant leur conversion en HTML',
+                    en: 'Bash script that validates text files before converting them to HTML'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_3_3.webp',
+                alt: {
+                    fr: 'Script Bash qui vérifie et télécharge les images Docker nécessaires au traitement des fichiers',
+                    en: 'Bash script that checks for and downloads the Docker images needed for file processing'
+                }
+            }
         ],
         github: 'https://github.com/liam-gen/sae1.03'
     },
@@ -52,9 +106,27 @@ export const projects = [
         },
         tech: ['Tutorial D Rel', 'UML', 'SQL', 'GitHub'],
         images: [
-            'assets/img-skill/IMG_SKILL_4_1.png',
-            'assets/img-skill/IMG_SKILL_4_2.png',
-            'assets/img-skill/IMG_SKILL_4_3.png'
+            {
+                src: 'assets/img-skill/IMG_SKILL_4_1.webp',
+                alt: {
+                    fr: 'Contraintes d’intégrité reliant les clients, les compteurs et les contrats d’électricité',
+                    en: 'Integrity constraints linking customers, electricity meters and contracts'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_4_2.webp',
+                alt: {
+                    fr: 'Définition des types de données et de la relation Client en Tutorial D',
+                    en: 'Data types and the Client relation defined in Tutorial D'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_4_3.webp',
+                alt: {
+                    fr: 'Diagramme de classes UML du comparateur d’offres d’électricité avec les contrats, fournisseurs et tarifs',
+                    en: 'UML class diagram for the electricity plan comparison site showing contracts, suppliers and rates'
+                }
+            }
         ],
         github: 'https://github.com/TMoq22/sae104'
     },
@@ -67,9 +139,27 @@ export const projects = [
         },
         tech: ['HTML', 'CSS', 'JavaScript', 'GitHub', 'Figma'],
         images: [
-            'assets/img-skill/IMG_SKILL_5_1.png',
-            'assets/img-skill/IMG_SKILL_5_2.png',
-            'assets/img-skill/IMG_SKILL_5_3.png'
+            {
+                src: 'assets/img-skill/IMG_SKILL_5_1.webp',
+                alt: {
+                    fr: 'Page d’accueil du site touristique sur les États-Unis avec une vue nocturne de Las Vegas',
+                    en: 'US tourism website homepage featuring a nighttime view of Las Vegas'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_5_2.webp',
+                alt: {
+                    fr: 'Galerie des œuvres américaines emblématiques avec le film Forrest Gump et le tableau Nighthawks',
+                    en: 'Gallery of iconic American works featuring the film Forrest Gump and the painting Nighthawks'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_5_3.webp',
+                alt: {
+                    fr: 'Fiche du film Forrest Gump avec son affiche, son résumé, sa note et ses récompenses',
+                    en: 'Forrest Gump film page with the poster, synopsis, rating and awards'
+                }
+            }
         ],
         github: 'https://github.com/BastienAUL/SAE_1.05_Tourisme_USA'
     },
@@ -82,9 +172,27 @@ export const projects = [
         },
         tech: ['Canva', 'Trello'],
         images: [
-            'assets/img-skill/IMG_SKILL_6_1.png',
-            'assets/img-skill/IMG_SKILL_6_2.png',
-            'assets/img-skill/IMG_SKILL_6_3.png'
+            {
+                src: 'assets/img-skill/IMG_SKILL_6_1.webp',
+                alt: {
+                    fr: 'Page de titre de l’étude sur la responsabilité sociétale d’AMD, réalisée en BUT Informatique à l’IUT de Lannion',
+                    en: 'Title slide of the AMD corporate social responsibility study by computer science students at IUT Lannion'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_6_2.webp',
+                alt: {
+                    fr: 'Objectifs environnementaux d’AMD pour 2030, dont une baisse de 50 % des émissions de gaz à effet de serre',
+                    en: 'AMD’s environmental goals for 2030, including a 50% reduction in greenhouse gas emissions'
+                }
+            },
+            {
+                src: 'assets/img-skill/IMG_SKILL_6_3.webp',
+                alt: {
+                    fr: 'Volet social de la RSE d’AMD avec les programmes d’inclusion, le mentorat et l’enquête sur le bien-être au travail',
+                    en: 'Social initiatives in AMD’s CSR strategy, including inclusion programs, mentoring and an employee well-being survey'
+                }
+            }
         ]
     }
 ];

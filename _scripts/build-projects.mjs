@@ -15,12 +15,14 @@ const github = `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 2
             <path d="M9 18c-4.51 2-5-2-7-2"/>
         </svg>`;
 const preview = p => p.images[p.slug === 'comparateur-electricite-sql' ? 2 : 0];
+const imageAttrs = ({src, alt}, prefix = '') =>
+    `src="${prefix}${src}" alt="${escape(alt.fr)}" data-alt-en="${escape(alt.en)}"`;
 
 function homeCard(p, index) {
     return `                    <div class="work-slot work-slot--${index}">
                         <a class="work-card" href="projets/${p.slug}/">
                             <div class="work-card-img-wrap">
-                                <img src="${p.images[0]}" alt="" class="work-card-img" loading="lazy" decoding="async">
+                                <img ${imageAttrs(p.images[0])} class="work-card-img" loading="lazy" decoding="async">
                                 <span class="work-card-hover-overlay">
                                     <span class="work-card-hover-text" ${localize(p.title)}</span>
                                 </span>
@@ -32,7 +34,7 @@ function homeCard(p, index) {
 function card(p, detail) {
     return `            <a class="project-card" href="${detail ? '../' : ''}${p.slug}/">
                 <div class="project-cover tone-${p.slug}">
-                    <img src="${detail ? '../../' : '../'}${preview(p)}" alt="" loading="lazy" decoding="async">
+                    <img ${imageAttrs(preview(p), detail ? '../../' : '../')} loading="lazy" decoding="async">
                 </div>
                 <h${detail ? 3 : 2}><span ${localize(p.title)}</span>${arrow}</h${detail ? 3 : 2}>
                 ${detail ? '' : `<p>${p.tech.join(' · ')}</p>`}
@@ -43,13 +45,13 @@ function gallery(p) {
     return `        <div class="gallery-slot">
         <div class="project-gallery tone-${p.slug}">
             <div class="gallery-track" tabindex="0">
-${p.images.map((image,i) => `                <a href="../../${image}" target="_blank" rel="noopener">
-                    <img src="../../${image}" alt="${escape(p.title.fr)} (${i+1}/${p.images.length})" data-alt-en="${escape(p.title.en)} (${i+1}/${p.images.length})">
+${p.images.map(image => `                <a href="../../${image.src}" target="_blank" rel="noopener">
+                    <img ${imageAttrs(image, '../../')}>
                 </a>`).join('\n')}
             </div>
             <div class="gallery-controls">
                 <button type="button" class="gallery-prev" aria-label="Image précédente" data-label-en="Previous image">${chevron}</button>
-${p.images.map((image,i) => `                <button type="button" class="gallery-thumb" aria-label="Image ${i+1}" aria-pressed="${i===0}"><img src="../../${image}" alt=""></button>`).join('\n')}
+${p.images.map((image,i) => `                <button type="button" class="gallery-thumb" aria-pressed="${i===0}"><img ${imageAttrs(image, '../../')}></button>`).join('\n')}
                 <button type="button" class="gallery-next" aria-label="Image suivante" data-label-en="Next image">${chevron}</button>
             </div>
         </div>
@@ -119,7 +121,7 @@ function generate(p) {
     <meta property="og:url" content="${origin}${dir}">
     <meta property="og:title" content="Flavien Devallan | ${escape(title.fr)}">
     <meta property="og:description" content="${escape(description)}">
-    <meta property="og:image" content="${origin}${p ? preview(p) : 'assets/photo_profil.png'}">
+    <meta property="og:image" content="${origin}${p ? preview(p).src : 'assets/photo_profil.png'}">${p ? `\n    <meta property="og:image:alt" content="${escape(preview(p).alt.fr)}">` : ''}
     <meta property="og:type" content="website">
     <link rel="icon" href="${prefix}assets/favicon/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
