@@ -1,0 +1,526 @@
+/* Start hidden immediately when JS prepares the page. Only animate the reveal. */
+.projects-page .fade-up:not(.visible) {
+  transition: none;
+}
+
+.projects-page .navbar.scrolled {
+  background: rgb(253 251 251 / 88%);
+}
+
+.project-content {
+  --ease-project: cubic-bezier(.22, 1, .36, 1);
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: 6rem clamp(1.25rem, 5vw, 5rem) 7rem;
+}
+
+.project-back,
+.project-card {
+  text-decoration: none;
+  color: inherit;
+}
+
+.project-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: .9rem;
+  font-weight: 400;
+  padding-block: .5rem;
+  margin-bottom: 1.8rem;
+}
+
+.project-back span {
+  position: relative;
+}
+
+.project-back svg,
+.gallery-prev svg {
+  transform: rotate(180deg);
+}
+
+.project-content h1 {
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 300;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.project-heading {
+  margin-bottom: 3rem;
+}
+
+.project-content :is(h2, h3) {
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+}
+
+.project-content p {
+  font-size: 1rem;
+  color: var(--muted-foreground);
+  line-height: 1.75;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.75rem clamp(1.1rem, 2vw, 1.8rem);
+}
+
+.project-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 3.65rem;
+}
+
+/* Align the observed box with the button, excluding its top spacing. */
+.project-more .work-index-link {
+  margin-top: 0;
+}
+
+.project-more.fade-up.visible {
+  transition-duration: .65s;
+}
+
+@media (max-width: 767px) {
+  .project-more {
+    margin-top: 4.75rem;
+  }
+}
+
+/* Different light sources for each project, with the same blue and orange as the hero. */
+.tone-sokoban-c {
+  --blue: 14% 0%;
+  --orange: 84% 98%;
+  --light: 100% 32%;
+  --angle: 165deg;
+}
+
+.tone-solveur-cavalier-python {
+  --blue: 100% 68%;
+  --orange: 0% 20%;
+  --light: 27% 100%;
+  --angle: 45deg;
+}
+
+.tone-automatisation-docker {
+  --blue: 55% 110%;
+  --orange: 88% 0%;
+  --light: 0% 4%;
+  --angle: 225deg;
+}
+
+.tone-comparateur-electricite-sql {
+  --blue: 0% 62%;
+  --orange: 100% 56%;
+  --light: 48% -15%;
+  --angle: 130deg;
+}
+
+.tone-site-touristique-usa {
+  --blue: 96% 0%;
+  --orange: 10% 110%;
+  --light: 96% 92%;
+  --angle: 195deg;
+}
+
+.tone-etude-rse-amd {
+  --blue: 12% 104%;
+  --orange: 60% -4%;
+  --light: 100% 75%;
+  --angle: 320deg;
+}
+
+.project-cover,
+.gallery-track {
+  border-radius: var(--radius-xl);
+  background:
+    var(--project-grain, none) 0 0 / 128px 128px repeat,
+    radial-gradient(ellipse 66% 92% at var(--light), #ffdfac 0%, transparent 76%),
+    radial-gradient(ellipse 88% 110% at var(--blue), #008edc 0%, #065fb0 35%, transparent 82%),
+    radial-gradient(ellipse 90% 115% at var(--orange), #ff9a19, #db510c 40%, transparent 82%),
+    linear-gradient(var(--angle), #1177bf, #9e8692 52%, #ed7411);
+  background-blend-mode: overlay, normal, normal, normal, normal;
+}
+
+.project-card>* {
+  transition: transform .55s cubic-bezier(.25, .75, .25, 1), box-shadow .55s ease;
+}
+
+@media (hover: hover) {
+  .project-card:is(:hover, :focus-visible)>* {
+    transform: translateY(-15px);
+  }
+}
+
+.project-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1.52;
+  overflow: hidden;
+  box-shadow: 0 16px 30px -14px rgb(25 25 52 / 0%);
+}
+
+.project-cover img,
+.gallery-track img {
+  display: block;
+  max-width: 86%;
+  max-height: 83%;
+  border-radius: .4rem;
+  box-shadow: 0 10px 24px -8px #19193448, 0 2px 6px #19193414;
+}
+
+.project-card:is(:hover, :focus-visible) .project-cover {
+  box-shadow: 0 16px 30px -14px rgb(25 25 52 / 38%);
+}
+
+.project-card :is(h2, h3) {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .4rem;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.project-card svg {
+  flex-shrink: 0;
+  margin-top: .2rem;
+  transform: rotate(-45deg);
+  transition: transform .55s var(--ease-project);
+}
+
+.project-card:is(:hover, :focus-visible) svg {
+  transform: translate(3px, -3px) rotate(-45deg);
+}
+
+.project-card p {
+  margin-top: .4rem;
+}
+
+.project-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.project-summary {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.project-description {
+  margin: 1.4rem 0 1.75rem;
+}
+
+.project-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .75rem;
+  list-style: none;
+}
+
+.project-tech li {
+  font-size: .82rem;
+  font-weight: 400;
+  padding: .3rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+}
+
+.project-source {
+  margin-top: 2rem;
+  transition: background-color .38s ease-in-out, color .38s ease-in-out;
+}
+
+.project-source:focus-visible {
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+.project-source svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.project-related {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: 2.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.project-related h2 {
+  margin-bottom: 2rem;
+}
+
+.project-related .project-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2rem 1.1rem;
+}
+
+.project-related .project-card h3 {
+  font-size: 1rem;
+  margin-top: .8rem;
+}
+
+.gallery-track {
+  display: flex;
+  aspect-ratio: 1.5;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.gallery-track.is-sliding {
+  scroll-snap-type: none;
+  overflow-anchor: none;
+}
+
+.gallery-track.is-sliding a {
+  transform: translate3d(var(--slide-offset, 0px), 0, 0);
+}
+
+/* Keep the last and first slides adjacent when crossing the loop boundary. */
+.gallery-track.is-wrapping a:last-child {
+  order: -1;
+}
+
+.gallery-track a {
+  display: flex;
+  flex: 0 0 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: start;
+  outline-offset: -4px;
+}
+
+.gallery-track img {
+  max-height: 92%;
+  max-width: 92%;
+}
+
+.gallery-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(.35rem, 1vw, .75rem);
+  margin-top: 1rem;
+}
+
+.gallery-controls button,
+.gallery-close {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  transition: opacity .3s ease, transform .4s var(--ease-project);
+}
+
+.gallery-controls .gallery-thumb {
+  position: relative;
+  border-radius: .45rem;
+  width: min(16vw, 4.5rem);
+  height: clamp(2.5rem, 10vw, 3rem);
+  opacity: .48;
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.gallery-controls .gallery-thumb:is(:hover, [aria-pressed="true"]) {
+  opacity: 1;
+}
+
+.gallery-controls [aria-pressed="true"] {
+  transform: scale(1.05);
+}
+
+.gallery-thumb::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  width: 35%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform .35s var(--ease-project);
+}
+
+.gallery-thumb[aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+
+.gallery-prev:hover {
+  transform: translateX(-3px);
+}
+
+.gallery-next:hover {
+  transform: translateX(3px);
+}
+
+html:has(.gallery-dialog[open]) {
+  overflow: hidden;
+}
+
+body:has(.gallery-dialog[open]) .custom-cursor {
+  visibility: hidden;
+}
+
+.gallery-dialog {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  color: white;
+  background: transparent;
+}
+
+.gallery-dialog[open] {
+  display: grid;
+  align-items: center;
+  padding: 3.5rem 1rem 1.25rem;
+  animation: gallery-enter .3s ease-out;
+}
+
+.gallery-dialog::backdrop {
+  background: rgb(9 11 18 / 62%);
+  backdrop-filter: blur(7px);
+}
+
+@keyframes gallery-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+.gallery-dialog .project-gallery {
+  min-width: 0;
+}
+
+.gallery-dialog :is(.gallery-track, .gallery-track a, .gallery-thumb, img) {
+  border-radius: 0;
+}
+
+.gallery-dialog .gallery-track {
+  background: none;
+  height: calc(100dvh - 10rem);
+  aspect-ratio: auto;
+}
+
+.gallery-dialog img {
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: none;
+}
+
+.gallery-dialog .gallery-track img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gallery-close {
+  position: absolute;
+  top: .5rem;
+  right: 1rem;
+}
+
+html.has-custom-cursor .gallery-dialog[open] * {
+  cursor: auto !important;
+}
+
+html.has-custom-cursor .gallery-dialog[open] button,
+html.has-custom-cursor .gallery-dialog[open] button * {
+  cursor: pointer !important;
+}
+
+html.has-custom-cursor .gallery-dialog[open] .gallery-track img {
+  cursor: zoom-out !important;
+}
+
+@media (max-width: 1050px) {
+  .project-related .project-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-summary {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .project-related .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-card h3 svg {
+    display: none;
+  }
+
+  .project-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.2rem;
+  }
+
+  .project-content {
+    padding-bottom: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card:is(:hover, :focus-visible)>* {
+    transform: translateY(-2px);
+  }
+
+  .gallery-dialog[open] {
+    animation: project-fade .28s ease-out backwards;
+  }
+
+  .project-card:is(:hover, :focus-visible) svg {
+    transform: rotate(-45deg);
+  }
+
+  .gallery-controls button:is(:hover, [aria-pressed="true"]) {
+    transform: none;
+  }
+}
+
+@keyframes project-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

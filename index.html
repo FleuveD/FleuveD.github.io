@@ -125,11 +125,11 @@
 
             <div class="nav-right">
                 <a href="#contact" class="nav-link btn-contact" data-i18n="nav.contact">Contact</a>
-                <button class="lang-toggle" id="lang-toggle" aria-label="Passer le site en anglais">
-                    <span class="lang-option active" data-lang-label="fr">FR</span>
-                    <span class="lang-sep">/</span>
-                    <span class="lang-option" data-lang-label="en">EN</span>
-                </button>
+                <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Langue">
+                    <button type="button" class="lang-option active" data-lang-label="fr" aria-pressed="true" lang="fr" aria-label="Français">FR</button>
+                    <span class="lang-sep" aria-hidden="true">/</span>
+                    <button type="button" class="lang-option" data-lang-label="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+                </div>
             </div>
         </div>
 
@@ -140,6 +140,7 @@
             <div class="mobile-menu-links">
                 <a href="#hero" data-i18n="menu.home">Accueil</a>
                 <a href="#work" data-i18n="menu.work">Mon travail</a>
+                <a href="projets/" data-i18n="menu.projects">Mes projets</a>
                 <a href="#about" data-i18n="menu.about">Qui suis-je ?</a>
                 <a href="#skills" data-i18n="menu.skills">Mes compétences</a>
                 <a href="#experience" data-i18n="menu.experience">Mon parcours</a>
@@ -181,19 +182,77 @@
                         <span class="work-subtitle-text" id="work-subtitle-text"></span><span class="work-typing-cursor"
                             id="work-typing-cursor" aria-hidden="true"></span>
                     </p>
-                    <a href="https://github.com/FleuveD" target="_blank" rel="noopener noreferrer"
-                        class="work-github-btn" id="work-github-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            aria-hidden="true">
-                            <path
-                                d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-                            <path d="M9 18c-4.51 2-5-2-7-2" />
+                    <a href="projets/" class="work-index-link" id="work-index-link">
+                        <span data-i18n="work.allProjects">Tous les projets</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 12h16m-7-7 7 7-7 7" />
                         </svg>
-                        <span data-i18n="work.moreGithub">Voir plus de projets</span>
+
                     </a>
                 </div>
-                <div class="work-scatter" id="work-scatter"></div>
+                <div class="work-scatter" id="work-scatter">
+                    <div class="work-slot work-slot--0">
+                        <a class="work-card" href="projets/sokoban-c/">
+                            <div class="work-card-img-wrap">
+                                <img src="assets/img-skill/IMG_SKILL_1_1.png" alt="" class="work-card-img" loading="lazy" decoding="async">
+                                <span class="work-card-hover-overlay">
+                                    <span class="work-card-hover-text" data-en="Sokoban Game">Jeu du Sokoban</span>
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="work-slot work-slot--1">
+                        <a class="work-card" href="projets/solveur-cavalier-python/">
+                            <div class="work-card-img-wrap">
+                                <img src="assets/img-skill/IMG_SKILL_2_1.png" alt="" class="work-card-img" loading="lazy" decoding="async">
+                                <span class="work-card-hover-overlay">
+                                    <span class="work-card-hover-text" data-en="Knight's Tour Solver">Solveur problème du cavalier</span>
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="work-slot work-slot--2">
+                        <a class="work-card" href="projets/automatisation-docker/">
+                            <div class="work-card-img-wrap">
+                                <img src="assets/img-skill/IMG_SKILL_3_1.png" alt="" class="work-card-img" loading="lazy" decoding="async">
+                                <span class="work-card-hover-overlay">
+                                    <span class="work-card-hover-text" data-en="Automated File Processing">Automatisation traitement de fichiers</span>
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="work-slot work-slot--3">
+                        <a class="work-card" href="projets/comparateur-electricite-sql/">
+                            <div class="work-card-img-wrap">
+                                <img src="assets/img-skill/IMG_SKILL_4_1.png" alt="" class="work-card-img" loading="lazy" decoding="async">
+                                <span class="work-card-hover-overlay">
+                                    <span class="work-card-hover-text" data-en="Database Design &amp; Creation">Création d'une base de données</span>
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="work-slot work-slot--4">
+                        <a class="work-card" href="projets/site-touristique-usa/">
+                            <div class="work-card-img-wrap">
+                                <img src="assets/img-skill/IMG_SKILL_5_1.png" alt="" class="work-card-img" loading="lazy" decoding="async">
+                                <span class="work-card-hover-overlay">
+                                    <span class="work-card-hover-text" data-en="Tourism Website">Site web touristique</span>
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="work-slot work-slot--5">
+                        <a class="work-card" href="projets/etude-rse-amd/">
+                            <div class="work-card-img-wrap">
+                                <img src="assets/img-skill/IMG_SKILL_6_1.png" alt="" class="work-card-img" loading="lazy" decoding="async">
+                                <span class="work-card-hover-overlay">
+                                    <span class="work-card-hover-text" data-en="AMD CSR Study">Étude de la RSE d'AMD</span>
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -244,7 +303,7 @@
 
                     <div class="about-actions fade-up" style="--reveal-delay: 120ms;">
                         <a href="assets/CV_Flavien_DEVALLAN.pdf" download="CV_Flavien_DEVALLAN.pdf"
-                            class="about-cv-btn about-cv-btn--primary" aria-label="Télécharger mon CV (Document PDF)">
+                            class="about-cv-btn about-cv-btn--primary" aria-label="Télécharger mon CV (Document PDF)" data-label-en="Download my CV (PDF)">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" aria-hidden="true">
@@ -393,38 +452,6 @@
 
     <div class="work-cursor-badge" id="work-cursor-badge" aria-hidden="true" data-i18n="work.discover">Découvrir</div>
 
-    <div class="project-modal" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"
-        aria-hidden="true">
-        <div class="project-modal-backdrop" id="project-modal-backdrop"></div>
-        <div class="project-modal-dialog">
-            <button class="project-modal-close" id="modal-close" aria-label="Fermer">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                </svg>
-            </button>
-
-            <div class="project-modal-carousel" id="modal-carousel">
-                <div class="project-carousel-track" id="modal-carousel-track"></div>
-                <div class="project-carousel-dots" id="modal-dots"></div>
-            </div>
-
-            <div class="project-carousel-thumbs" id="modal-thumbs"></div>
-
-            <div class="project-modal-body">
-                <span class="project-modal-badge" id="modal-competency"></span>
-                <h3 class="project-modal-title" id="modal-title"></h3>
-                <p class="project-modal-desc" id="modal-desc"></p>
-                <div class="project-modal-tech-block">
-                    <span class="project-modal-tech-label" data-i18n="work.tech">Technologies</span>
-                    <div class="project-modal-tech" id="modal-tech"></div>
-                </div>
-                <div class="project-modal-actions" id="modal-actions"></div>
-            </div>
-        </div>
-    </div>
-
     <div class="ios-folder-modal" id="ios-folder-modal" role="dialog" aria-modal="true"
         aria-labelledby="ios-folder-modal-title" aria-hidden="true">
         <div class="ios-folder-backdrop" id="ios-folder-backdrop"></div>
@@ -452,6 +479,7 @@
                     <ul class="footer-list">
                         <li><a href="#hero" class="footer-link" data-i18n="menu.home">Accueil</a></li>
                         <li><a href="#work" class="footer-link" data-i18n="menu.work">Mon travail</a></li>
+                        <li><a href="projets/" class="footer-link" data-i18n="menu.projects">Mes projets</a></li>
                         <li><a href="#about" class="footer-link" data-i18n="menu.about">Qui suis-je ?</a></li>
                         <li><a href="#skills" class="footer-link" data-i18n="menu.skills">Mes compétences</a></li>
                         <li><a href="#experience" class="footer-link" data-i18n="menu.experience">Mon parcours</a></li>

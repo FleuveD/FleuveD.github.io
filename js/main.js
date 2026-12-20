@@ -1,24 +1,35 @@
 
-const urlLang = new URLSearchParams(window.location.search).get('lang');
-let currentLang = urlLang;
-if (currentLang !== 'en' && currentLang !== 'fr') {
+function savedLanguage() {
     try {
-        currentLang = localStorage.getItem('lang') === 'en' ? 'en' : 'fr';
+        const lang = localStorage.getItem('lang');
+        return lang === 'en' || lang === 'fr' ? lang : null;
     } catch {
-        currentLang = 'fr';
+        return null;
     }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('a[href*=".html"]').forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const url = new URL(link.href, window.location.href);
-            url.searchParams.set('lang', currentLang);
-            window.location.href = url.href;
-        });
-    });
-});
+function saveLanguage(lang) {
+    try {
+        localStorage.setItem('lang', lang);
+    } catch {
+        // Internal links also carry the language if storage is unavailable.
+    }
+}
+
+function initialLanguage() {
+    const saved = savedLanguage();
+    const requested = new URLSearchParams(location.search).get('lang');
+    const navigation = performance.getEntriesByType('navigation')[0]?.type;
+    // History and refresh must not restore a choice made before the last switch.
+    if (saved && (navigation === 'back_forward' || navigation === 'reload')) return saved;
+    if (requested === 'fr' || requested === 'en') {
+        saveLanguage(requested);
+        return requested;
+    }
+    return saved || 'fr';
+}
+
+let currentLang = initialLanguage();
 
 const translations = {
     fr: {
@@ -39,7 +50,8 @@ const translations = {
         'work.discover': 'Découvrir',
         'work.tech': 'Technologies',
         'work.source': 'Code source',
-        'work.moreGithub': 'Voir plus de projets',
+        'menu.projects': 'Mes projets',
+        'work.allProjects': 'Tous les projets',
         'about.title': 'Qui suis-je ?',
         'about.p1': "Étudiant en BUT Informatique à l'IUT de Lannion, je suis passionné par le développement web et logiciel.",
         'about.p2': "J'aime me confronter à des défis techniques pour transformer des idées complexes en solutions concrètes, capables d'apporter une vraie valeur ajoutée aux professionnels.",
@@ -111,7 +123,8 @@ const translations = {
         'work.discover': 'Discover',
         'work.tech': 'Technologies',
         'work.source': 'Source code',
-        'work.moreGithub': 'See more projects',
+        'menu.projects': 'My projects',
+        'work.allProjects': 'All projects',
         'about.title': 'Who am I?',
         'about.p1': 'Computer Science student (BUT) at IUT of Lannion, passionate about web and software development.',
         'about.p2': 'I enjoy tackling technical challenges to turn complex ideas into practical solutions that deliver real value.',
@@ -173,12 +186,14 @@ const langToggleBtn = document.getElementById('lang-toggle');
 
 function setMenuOpen(isOpen) {
     if (!menuToggleBtn || !navMenu) return;
+    navMenu.inert = !isOpen;
     navMenu.classList.toggle('active', isOpen);
     menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
     navMenu.setAttribute('aria-hidden', String(!isOpen));
 }
 
 if (menuToggleBtn && navMenu) {
+    setMenuOpen(false);
     menuToggleBtn.addEventListener('click', () => {
         setMenuOpen(!navMenu.classList.contains('active'));
     });
@@ -230,7 +245,7 @@ const workStageEl = document.getElementById('work-stage');
 const workScatterEl = document.getElementById('work-scatter');
 const workSubtitleTextEl = document.getElementById('work-subtitle-text');
 const workSubtitleContainerEl = workSubtitleTextEl ? workSubtitleTextEl.parentElement : null;
-const workGithubBtnEl = document.getElementById('work-github-btn');
+const workIndexLink = document.getElementById('work-index-link');
 const expTimelineEl = document.getElementById('experience-timeline');
 const expStepEls = expTimelineEl ? Array.from(expTimelineEl.querySelectorAll('.h-timeline-item')) : [];
 const prefersReducedMotionGlobal = false;
@@ -290,10 +305,10 @@ function updateWorkTypewriter(p) {
 let workSlotOffsets = [];
 
 function computeWorkSlotOffsets() {
-    if (!workScatter) return;
-    const centerX = workScatter.clientWidth / 2;
-    const centerY = workScatter.clientHeight / 2;
-    workSlotOffsets = Array.from(workScatter.querySelectorAll('.work-slot')).map((slot, i) => {
+    if (!workScatterEl) return;
+    const centerX = workScatterEl.clientWidth / 2;
+    const centerY = workScatterEl.clientHeight / 2;
+    workSlotOffsets = Array.from(workScatterEl.querySelectorAll('.work-slot')).map((slot, i) => {
         const slotCX = slot.offsetLeft + slot.offsetWidth / 2;
         const slotCY = slot.offsetTop + slot.offsetHeight / 2;
         const fan = (i - 2.5) * 14;
@@ -305,12 +320,12 @@ function computeWorkSlotOffsets() {
     });
 }
 
-function updateWorkGithubButton(p) {
-    if (!workGithubBtnEl) return;
+function updateWorkIndexLink(p) {
+    if (!workIndexLink) return;
     if (prefersReducedMotionGlobal) {
-        workGithubBtnEl.style.setProperty('--gh-ty', '0px');
-        workGithubBtnEl.style.setProperty('--gh-opacity', '1');
-        workGithubBtnEl.style.pointerEvents = 'auto';
+        workIndexLink.style.setProperty('--index-ty', '0px');
+        workIndexLink.style.setProperty('--index-opacity', '1');
+        workIndexLink.style.pointerEvents = 'auto';
         return;
     }
 
@@ -322,9 +337,9 @@ function updateWorkGithubButton(p) {
         const ty = (1 - eased) * 48;
         const opacity = Math.min(1, raw * 1.4);
 
-        workGithubBtnEl.style.setProperty('--gh-ty', `${ty.toFixed(1)}px`);
-        workGithubBtnEl.style.setProperty('--gh-opacity', opacity.toFixed(3));
-        workGithubBtnEl.style.pointerEvents = raw > 0.4 ? 'auto' : 'none';
+        workIndexLink.style.setProperty('--index-ty', `${ty.toFixed(1)}px`);
+        workIndexLink.style.setProperty('--index-opacity', opacity.toFixed(3));
+        workIndexLink.style.pointerEvents = raw > 0.4 ? 'auto' : 'none';
         return;
     }
 
@@ -334,9 +349,9 @@ function updateWorkGithubButton(p) {
     const ty = (1 - eased) * startOffset;
     const opacity = Math.min(1, raw * 1.8);
 
-    workGithubBtnEl.style.setProperty('--gh-ty', `${ty.toFixed(1)}px`);
-    workGithubBtnEl.style.setProperty('--gh-opacity', opacity.toFixed(3));
-    workGithubBtnEl.style.pointerEvents = raw > 0.6 ? 'auto' : 'none';
+    workIndexLink.style.setProperty('--index-ty', `${ty.toFixed(1)}px`);
+    workIndexLink.style.setProperty('--index-opacity', opacity.toFixed(3));
+    workIndexLink.style.pointerEvents = raw > 0.6 ? 'auto' : 'none';
 }
 
 function updateNavbarState() {
@@ -387,10 +402,10 @@ function updateNavbarState() {
             }
 
             updateWorkTypewriter(p);
-            updateWorkGithubButton(p);
+            updateWorkIndexLink(p);
         } else {
             updateWorkTypewriter(1);
-            updateWorkGithubButton(1);
+            updateWorkIndexLink(1);
         }
 
         if (onHeroVisibilityChange) {
@@ -490,71 +505,13 @@ function initSmoothScroll() {
     }, { passive: true });
 
     if (!prefersReducedMotion && !isTouchOnly) {
-        const modalEl = document.getElementById('project-modal');
-        let modalCurrentY = 0;
-        let modalTargetY = 0;
-        let modalRafId = null;
-        let modalLastTime = 0;
-        let modalIsAnimating = false;
-
-        function maxModalScroll() {
-            return modalEl ? Math.max(0, modalEl.scrollHeight - modalEl.clientHeight) : 0;
-        }
-
-        function modalTick(now) {
-            modalRafId = null;
-            if (!modalEl || !modalEl.classList.contains('active')) {
-                modalIsAnimating = false;
-                return;
-            }
-
-            const dt = Math.min((now - modalLastTime) / 1000, 0.05);
-            modalLastTime = now;
-
-            const lerpFactor = 1 - Math.exp(-9.5 * dt);
-            modalCurrentY += (modalTargetY - modalCurrentY) * lerpFactor;
-
-            if (Math.abs(modalTargetY - modalCurrentY) < 0.35) {
-                modalCurrentY = modalTargetY;
-                modalEl.scrollTop = modalCurrentY;
-                modalIsAnimating = false;
-                return;
-            }
-
-            modalEl.scrollTop = modalCurrentY;
-            modalRafId = requestAnimationFrame(modalTick);
-        }
-
-        if (modalEl) {
-            modalEl.addEventListener('scroll', () => {
-                if (!modalIsAnimating) {
-                    modalCurrentY = modalEl.scrollTop;
-                    modalTargetY = modalEl.scrollTop;
-                }
-            }, { passive: true });
-        }
-
         window.addEventListener('wheel', (e) => {
-            if (e.ctrlKey) return;
+            if (e.ctrlKey || e.target.closest('.gallery-dialog')) return;
+            if (e.target.closest('.gallery-track') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 
             let delta = e.deltaY;
             if (e.deltaMode === 1) delta *= 16;
             else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-            if (modalEl && modalEl.classList.contains('active')) {
-                e.preventDefault();
-                if (!modalIsAnimating) {
-                    modalCurrentY = modalEl.scrollTop;
-                    modalTargetY = modalEl.scrollTop;
-                }
-                modalTargetY = Math.max(0, Math.min(maxModalScroll(), modalTargetY + delta));
-                if (!modalRafId) {
-                    modalLastTime = performance.now();
-                    modalIsAnimating = true;
-                    modalRafId = requestAnimationFrame(modalTick);
-                }
-                return;
-            }
 
             const folderModalEl = document.getElementById('ios-folder-modal');
             if (folderModalEl && folderModalEl.classList.contains('is-open')) {
@@ -614,138 +571,59 @@ function initSmoothScroll() {
 
 initSmoothScroll();
 
-const observerOptions = {
-    root: null,
-    rootMargin: '0px 0px -40px 0px',
-    threshold: 0.12
-};
+// On project pages, detect even the first visible pixel at the resting
+// position. IntersectionObserver measures the 20px shift from .fade-up.
+const observerOptions = document.body.classList.contains('projects-page')
+    ? { rootMargin: '0px 0px 20px 0px', threshold: 0 }
+    : { rootMargin: '0px 0px -40px 0px', threshold: 0.12 };
 
-const observer = new IntersectionObserver((entries, observer) => {
+function revealOnce(entries, observer) {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
             entry.target.classList.add('visible');
             observer.unobserve(entry.target);
         }
     });
-}, observerOptions);
+}
 
-document.querySelectorAll('.fade-up, .slide-in-left').forEach(el => {
-    observer.observe(el);
-});
+const observer = new IntersectionObserver(revealOnce, observerOptions);
+document.querySelectorAll('.fade-up, .slide-in-left').forEach(el => observer.observe(el));
 
-const workProjects = [
-    {
-        competency: { fr: 'Réaliser', en: 'Build' },
-        title: { fr: 'Jeu du Sokoban', en: 'Sokoban Game' },
-        description: {
-            fr: "Développement seul, en C, d'une version jouable en mode console du jeu de Sokoban. Implémentation des structures de données pour représenter la grille, gestion des déplacements, poussée de caisses, détection de victoire et lecture / écriture de fichiers de niveaux personnalisés (.sok).",
-            en: 'Solo C development of a playable console version of the Sokoban puzzle game. Implemented grid data structures, player movement, crate pushing, win detection, and reading/writing custom level files (.sok).'
-        },
-        tech: ['C'],
-        images: [
-            'assets/img-skill/IMG_SKILL_1_1.png',
-            'assets/img-skill/IMG_SKILL_1_2.png',
-            'assets/img-skill/IMG_SKILL_1_3.png'
-        ]
-    },
-    {
-        competency: { fr: 'Optimiser', en: 'Optimize' },
-        title: { fr: 'Solveur problème du cavalier', en: "Knight's Tour Solver" },
-        description: {
-            fr: "Résolution de problèmes mathématiques et algorithmiques à l'aide de plusieurs approches afin d'identifier la solution la plus optimisée en temps d'exécution et en consommation de ressources. Projet réalisé en binôme.",
-            en: 'Solved mathematical and algorithmic problems using multiple approaches to identify the most optimized solution in execution time and resource usage. Completed in a team of two.'
-        },
-        tech: ['Python', 'GitHub'],
-        images: [
-            'assets/img-skill/IMG_SKILL_2_1.png',
-            'assets/img-skill/IMG_SKILL_2_2.png',
-            'assets/img-skill/IMG_SKILL_2_3.png'
-        ],
-        github: 'https://github.com/TMoq22/knights-tour'
-    },
-    {
-        competency: { fr: 'Administrer', en: 'Administer' },
-        title: { fr: 'Automatisation traitement de fichiers', en: 'Automated File Processing' },
-        description: {
-            fr: "En groupe de 4, conception d'une chaîne d'automatisation conteneurisée convertissant des fichiers bruts (images, tableaux, textes) en ressources directement exploitables par une équipe de développement : détection automatique des formats et application des transformations.",
-            en: 'In a team of 4, built a containerized automation pipeline converting raw files (images, spreadsheets, text documents) into development-ready assets with automatic format detection and transformations.'
-        },
-        tech: ['Bash', 'PHP', 'Docker', 'GitHub', 'Linux'],
-        images: [
-            'assets/img-skill/IMG_SKILL_3_1.png',
-            'assets/img-skill/IMG_SKILL_3_2.png',
-            'assets/img-skill/IMG_SKILL_3_3.png'
-        ],
-        github: 'https://github.com/liam-gen/sae1.03'
-    },
-    {
-        competency: { fr: 'Gérer', en: 'Manage Data' },
-        title: { fr: "Création d'une base de données", en: 'Database Design & Creation' },
-        description: {
-            fr: "En binôme, conception du modèle relationnel d'une base de données pour un comparateur d'offres d'électricité, suivie de l'écriture des scripts de création, de peuplement et de suppression tout en répondant aux contraintes d'intégrité réelles.",
-            en: 'In a team of 2, designed the relational database model for an electricity plan comparison platform, followed by creation, population, and teardown scripts addressing real-world integrity constraints.'
-        },
-        tech: ['Tutorial D Rel', 'UML', 'SQL', 'GitHub'],
-        images: [
-            'assets/img-skill/IMG_SKILL_4_1.png',
-            'assets/img-skill/IMG_SKILL_4_2.png',
-            'assets/img-skill/IMG_SKILL_4_3.png'
-        ],
-        github: 'https://github.com/TMoq22/sae104'
-    },
-    {
-        competency: { fr: 'Conduire', en: 'Lead' },
-        title: { fr: 'Site web touristique', en: 'Tourism Website' },
-        description: {
-            fr: "Création en équipe de 4 étudiants d'un site web touristique consacré aux États-Unis. Conception de maquettes sous Figma, intégration responsive en HTML/CSS/JavaScript et respect strict d'une charte graphique définie.",
-            en: 'Created a tourism website about the United States in a team of 4 students. Designed mockups in Figma, built a responsive HTML/CSS/JavaScript frontend, and followed a dedicated design system.'
-        },
-        tech: ['HTML', 'CSS', 'JavaScript', 'GitHub', 'Figma'],
-        images: [
-            'assets/img-skill/IMG_SKILL_5_1.png',
-            'assets/img-skill/IMG_SKILL_5_2.png',
-            'assets/img-skill/IMG_SKILL_5_3.png'
-        ],
-        github: 'https://github.com/BastienAUL/SAE_1.05_Tourisme_USA'
-    },
-    {
-        competency: { fr: 'Collaborer', en: 'Collaborate' },
-        title: { fr: "Étude de la RSE d'AMD", en: 'AMD CSR Study' },
-        description: {
-            fr: "Travail en équipe de 4 à 5 étudiants pour analyser la démarche RSE de l'entreprise AMD. Projet axé sur la coordination d'équipe, la répartition des tâches et la préparation d'une soutenance orale complète.",
-            en: 'Teamwork project with 4 to 5 students analyzing AMD’s Corporate Social Responsibility (CSR) strategy. Focused on team coordination, task distribution, and delivering a complete oral presentation.'
-        },
-        tech: ['Canva', 'Trello'],
-        images: [
-            'assets/img-skill/IMG_SKILL_6_1.png',
-            'assets/img-skill/IMG_SKILL_6_2.png',
-            'assets/img-skill/IMG_SKILL_6_3.png'
-        ]
+function observeFadeUp(item) {
+    item.classList.add('fade-up');
+    observer.observe(item);
+}
+
+function observeStaggeredItems(items) {
+    items.forEach((item, index) => {
+        item.style.setProperty('--reveal-delay', `${index * 65}ms`);
+        observeFadeUp(item);
+    });
+}
+
+function initProjectReveals() {
+    if (!document.querySelector('.project-content')) return;
+    const items = [
+        '.nav-left', '.nav-right', '.project-back', '.project-heading',
+        '.project-summary > *', '.gallery-track', '.gallery-controls',
+        '.project-related h2'
+    ];
+    document.querySelectorAll(items.join(',')).forEach(observeFadeUp);
+    const more = document.querySelector('.project-more');
+    if (more) {
+        // Wait until the button has cleared the bottom edge of the viewport.
+        more.classList.add('fade-up');
+        new IntersectionObserver(revealOnce, { rootMargin: '0px 0px -24px 0px' }).observe(more);
     }
-];
+    document.querySelectorAll('.project-grid').forEach(grid => {
+        observeStaggeredItems(grid.querySelectorAll('.project-card'));
+    });
+}
 
-const workScatter = document.getElementById('work-scatter');
-const workSection = document.getElementById('work');
 const cursorBadge = document.getElementById('work-cursor-badge');
-const projectModal = document.getElementById('project-modal');
-const modalBackdrop = document.getElementById('project-modal-backdrop');
-const modalClose = document.getElementById('modal-close');
-const modalTrack = document.getElementById('modal-carousel-track');
-const modalCarousel = document.getElementById('modal-carousel');
-const modalDots = document.getElementById('modal-dots');
-const modalThumbs = document.getElementById('modal-thumbs');
-const modalCompetency = document.getElementById('modal-competency');
-const modalTitle = document.getElementById('modal-title');
-const modalDesc = document.getElementById('modal-desc');
-const modalTech = document.getElementById('modal-tech');
-const modalActions = document.getElementById('modal-actions');
-
-let activeProjectIdx = null;
-let activeSlideIdx = 0;
-
 function fitWorkCardTitles() {
-    if (!workScatter) return;
-    workScatter.querySelectorAll('.work-card-img-wrap').forEach(wrap => {
+    if (!workScatterEl) return;
+    workScatterEl.querySelectorAll('.work-card-img-wrap').forEach(wrap => {
         const textEl = wrap.querySelector('.work-card-hover-text');
         if (!textEl) return;
         const maxW = Math.floor(wrap.clientWidth * 0.95);
@@ -770,311 +648,8 @@ function fitWorkCardTitles() {
     });
 }
 
-function renderWorkScatter() {
-    if (!workScatter) return;
-    workScatter.innerHTML = workProjects.map((proj, index) => `
-        <div class="work-slot work-slot--${index}">
-            <button type="button" class="work-card work-card--${index}" data-project-index="${index}" aria-label="${proj.title[currentLang]}">
-                <div class="work-card-img-wrap">
-                    <img src="${proj.images[0]}" alt="${proj.title[currentLang]}" class="work-card-img" loading="lazy" decoding="async">
-                    <span class="work-card-hover-overlay" aria-hidden="true">
-                        <span class="work-card-hover-text">${proj.title[currentLang]}</span>
-                    </span>
-                </div>
-            </button>
-        </div>
-    `).join('');
-
-    workScatter.querySelectorAll('.work-card').forEach(card => {
-        card.addEventListener('click', () => {
-            const idx = Number(card.dataset.projectIndex);
-            openProjectModal(idx);
-        });
-    });
-
-    computeWorkSlotOffsets();
-    fitWorkCardTitles();
-    updateNavbarState();
-}
-
-let carouselPos = 0;
-let carouselTarget = 0;
-let carouselRafId = null;
-let carouselLastTime = 0;
-let carouselSnapTimer = null;
-
-function syncCarouselIndicators(idx) {
-    modalDots.querySelectorAll('.project-carousel-dot').forEach((dot, i) => {
-        dot.classList.toggle('active', i === idx);
-    });
-    modalThumbs.querySelectorAll('.project-carousel-thumb').forEach((thumb, i) => {
-        thumb.classList.toggle('active', i === idx);
-    });
-}
-
-function renderCarouselTrackPos() {
-    if (modalTrack) {
-        modalTrack.style.transform = `translate3d(${(-carouselPos * 100).toFixed(4)}%, 0, 0)`;
-    }
-}
-
-function tickCarousel(now) {
-    carouselRafId = null;
-    const dt = Math.min((now - carouselLastTime) / 1000, 0.05);
-    carouselLastTime = now;
-
-    const factor = 1 - Math.exp(-24 * dt);
-    carouselPos += (carouselTarget - carouselPos) * factor;
-
-    if (Math.abs(carouselTarget - carouselPos) < 0.0008) {
-        carouselPos = carouselTarget;
-        renderCarouselTrackPos();
-        return;
-    }
-
-    renderCarouselTrackPos();
-    carouselRafId = requestAnimationFrame(tickCarousel);
-}
-
-function startCarouselLoop() {
-    if (!carouselRafId) {
-        carouselLastTime = performance.now();
-        carouselRafId = requestAnimationFrame(tickCarousel);
-    }
-}
-
-function updateModalSlide(animate = true) {
-    if (activeProjectIdx === null) return;
-    carouselTarget = activeSlideIdx;
-    if (!animate || prefersReducedMotionGlobal) {
-        if (carouselRafId) {
-            cancelAnimationFrame(carouselRafId);
-            carouselRafId = null;
-        }
-        carouselPos = activeSlideIdx;
-        renderCarouselTrackPos();
-    } else {
-        startCarouselLoop();
-    }
-
-    syncCarouselIndicators(activeSlideIdx);
-}
-
-function renderModalContent() {
-    if (activeProjectIdx === null) return;
-    const proj = workProjects[activeProjectIdx];
-    const dict = translations[currentLang];
-
-    modalCompetency.textContent = proj.competency[currentLang];
-    modalTitle.textContent = proj.title[currentLang];
-    modalDesc.textContent = proj.description[currentLang];
-
-    modalTech.innerHTML = proj.tech.map(t => `<span class="tech-tag">${t}</span>`).join('');
-
-    modalActions.innerHTML = proj.github ? `
-        <a href="${proj.github}" target="_blank" rel="noopener noreferrer" class="project-modal-link">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-            ${dict['work.source']}
-        </a>
-    ` : '';
-
-    if (modalTrack) {
-        modalTrack.innerHTML = proj.images.map((src, i) => `
-            <div class="project-carousel-slide">
-                <img src="${src}" alt="${proj.title[currentLang]} (${i + 1}/${proj.images.length})" class="project-modal-img" draggable="false">
-            </div>
-        `).join('');
-    }
-
-    modalDots.innerHTML = proj.images.map((_, i) => `
-        <button type="button" class="project-carousel-dot ${i === activeSlideIdx ? 'active' : ''}" data-slide="${i}" aria-label="Image ${i + 1}"></button>
-    `).join('');
-
-    modalThumbs.innerHTML = proj.images.map((src, i) => `
-        <button type="button" class="project-carousel-thumb ${i === activeSlideIdx ? 'active' : ''}" data-slide="${i}" aria-label="Image ${i + 1}">
-            <img src="${src}" alt="">
-        </button>
-    `).join('');
-
-    modalDots.querySelectorAll('[data-slide]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            activeSlideIdx = Number(btn.dataset.slide);
-            updateModalSlide();
-        });
-    });
-    modalThumbs.querySelectorAll('[data-slide]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            activeSlideIdx = Number(btn.dataset.slide);
-            updateModalSlide();
-        });
-    });
-
-    updateModalSlide(false);
-}
-
-function openProjectModal(index) {
-    activeProjectIdx = index;
-    activeSlideIdx = 0;
-    renderModalContent();
-    if (cursorBadge) cursorBadge.classList.remove('visible');
-    projectModal.scrollTop = 0;
-    projectModal.classList.add('active');
-    projectModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeProjectModal() {
-    if (!projectModal) return;
-    if (carouselSnapTimer) {
-        clearTimeout(carouselSnapTimer);
-        carouselSnapTimer = null;
-    }
-    if (carouselRafId) {
-        cancelAnimationFrame(carouselRafId);
-        carouselRafId = null;
-    }
-    projectModal.classList.remove('active');
-    projectModal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    activeProjectIdx = null;
-}
-
-function stepModalSlide(dir) {
-    if (activeProjectIdx === null) return;
-    const len = workProjects[activeProjectIdx].images.length;
-    if (len <= 1) return;
-    activeSlideIdx = (activeSlideIdx + dir + len) % len;
-    updateModalSlide(true);
-}
-
-if (projectModal) {
-    modalClose.addEventListener('click', closeProjectModal);
-    modalBackdrop.addEventListener('click', closeProjectModal);
-
-    if (modalCarousel) {
-        modalCarousel.addEventListener('wheel', (e) => {
-            if (activeProjectIdx === null) return;
-            const len = workProjects[activeProjectIdx].images.length;
-            if (len <= 1) return;
-            e.preventDefault();
-            e.stopPropagation();
-
-            let delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-            if (e.deltaMode === 1) delta *= 16;
-            else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-            const width = Math.max(modalCarousel.clientWidth, 1);
-            carouselTarget = Math.max(0, Math.min(len - 1, carouselTarget + (delta * 1.85) / width));
-
-            const nearest = Math.round(carouselTarget);
-            if (nearest !== activeSlideIdx) {
-                activeSlideIdx = nearest;
-                syncCarouselIndicators(activeSlideIdx);
-            }
-
-            if (prefersReducedMotionGlobal) {
-                carouselPos = carouselTarget;
-                renderCarouselTrackPos();
-            } else {
-                startCarouselLoop();
-            }
-
-            if (carouselSnapTimer) clearTimeout(carouselSnapTimer);
-            carouselSnapTimer = setTimeout(() => {
-                activeSlideIdx = Math.round(carouselTarget);
-                updateModalSlide(true);
-            }, 85);
-        }, { passive: false });
-
-        let dragActive = false;
-        let dragStartX = 0;
-        let dragCurrentX = 0;
-        let dragStartPos = 0;
-        let didDrag = false;
-
-        modalCarousel.addEventListener('pointerdown', (e) => {
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-            if (e.target.closest('.project-carousel-dots, .project-modal-close')) return;
-            if (activeProjectIdx === null || workProjects[activeProjectIdx].images.length <= 1) return;
-
-            if (carouselSnapTimer) {
-                clearTimeout(carouselSnapTimer);
-                carouselSnapTimer = null;
-            }
-            if (carouselRafId) {
-                cancelAnimationFrame(carouselRafId);
-                carouselRafId = null;
-            }
-
-            dragActive = true;
-            dragStartX = e.clientX;
-            dragCurrentX = e.clientX;
-            dragStartPos = carouselPos;
-            didDrag = false;
-            try { modalCarousel.setPointerCapture(e.pointerId); } catch (_) {}
-        });
-
-        modalCarousel.addEventListener('pointermove', (e) => {
-            if (!dragActive || activeProjectIdx === null) return;
-            dragCurrentX = e.clientX;
-            const dx = dragCurrentX - dragStartX;
-            if (Math.abs(dx) > 6) didDrag = true;
-            if (didDrag) {
-                const len = workProjects[activeProjectIdx].images.length;
-                const width = Math.max(modalCarousel.clientWidth, 1);
-                let nextPos = dragStartPos - dx / width;
-                if (nextPos < 0) nextPos *= 0.28;
-                else if (nextPos > len - 1) nextPos = (len - 1) + (nextPos - (len - 1)) * 0.28;
-
-                carouselPos = nextPos;
-                carouselTarget = nextPos;
-                renderCarouselTrackPos();
-
-                const clampedNearest = Math.max(0, Math.min(len - 1, Math.round(nextPos)));
-                if (clampedNearest !== activeSlideIdx) {
-                    activeSlideIdx = clampedNearest;
-                    syncCarouselIndicators(activeSlideIdx);
-                }
-            }
-        });
-
-        function endCarouselDrag(e, cancelled) {
-            if (!dragActive || activeProjectIdx === null) return;
-            dragActive = false;
-            const len = workProjects[activeProjectIdx].images.length;
-            const dx = dragCurrentX - dragStartX;
-            if (didDrag) {
-                if (!cancelled && Math.abs(dx) > 35 && Math.round(carouselPos) === Math.round(dragStartPos)) {
-                    activeSlideIdx = Math.max(0, Math.min(len - 1, Math.round(dragStartPos) + (dx < 0 ? 1 : -1)));
-                } else {
-                    activeSlideIdx = Math.max(0, Math.min(len - 1, Math.round(carouselPos)));
-                }
-                updateModalSlide(true);
-            } else if (!cancelled) {
-                const rect = modalCarousel.getBoundingClientRect();
-                const edgeZone = Math.min(rect.width * 0.24, 180);
-                if (e.clientX <= rect.left + edgeZone) {
-                    stepModalSlide(-1);
-                } else if (e.clientX >= rect.right - edgeZone) {
-                    stepModalSlide(1);
-                }
-            }
-        }
-
-        modalCarousel.addEventListener('pointerup', (e) => endCarouselDrag(e, false));
-        modalCarousel.addEventListener('pointercancel', (e) => endCarouselDrag(e, true));
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (!projectModal.classList.contains('active')) return;
-        if (e.key === 'Escape') closeProjectModal();
-        if (e.key === 'ArrowLeft') stepModalSlide(-1);
-        if (e.key === 'ArrowRight') stepModalSlide(1);
-    });
-}
-
 function initWorkProximityAndCursor() {
-    if (!workSection || !workScatter || !cursorBadge) return;
+    if (!workSectionEl || !workScatterEl || !cursorBadge) return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     const proximityRadius = 56;
@@ -1101,7 +676,7 @@ function initWorkProximityAndCursor() {
     }
 
     function resetCards() {
-        workScatter.querySelectorAll('.work-card').forEach(card => {
+        workScatterEl.querySelectorAll('.work-card').forEach(card => {
             card.classList.remove('is-near', 'is-hovered');
             card.style.setProperty('--tx', '0px');
             card.style.setProperty('--ty', '0px');
@@ -1112,14 +687,14 @@ function initWorkProximityAndCursor() {
     }
 
     document.addEventListener('pointermove', (e) => {
-        if ((projectModal && projectModal.classList.contains('active')) || !workSection.contains(e.target)) {
-            if (isVisible || workScatter.querySelector('.work-card.is-near, .work-card.is-hovered')) {
+        if (!workSectionEl.contains(e.target)) {
+            if (isVisible || workScatterEl.querySelector('.work-card.is-near, .work-card.is-hovered')) {
                 resetCards();
             }
             return;
         }
 
-        const cards = workScatter.querySelectorAll('.work-card');
+        const cards = workScatterEl.querySelectorAll('.work-card');
         let anyHovered = false;
 
         cards.forEach(card => {
@@ -1371,7 +946,7 @@ function buildAppIconMarkup(skillName, isMini = false) {
 function renderSkillFolders() {
     if (!iosFoldersRow) return;
     iosFoldersRow.innerHTML = skillFolders.map((folder, index) => `
-        <div class="ios-folder fade-up" data-folder-index="${index}" style="--reveal-delay: ${index * 65}ms;">
+        <div class="ios-folder" data-folder-index="${index}">
             <button type="button" class="ios-folder-box" aria-label="${folder.name[currentLang]}">
                 <span class="ios-folder-mini-grid" aria-hidden="true">
                     ${folder.items.slice(0, 9).map(item => buildAppIconMarkup(item, true)).join('')}
@@ -1381,9 +956,7 @@ function renderSkillFolders() {
         </div>
     `).join('');
 
-    iosFoldersRow.querySelectorAll('.ios-folder.fade-up').forEach(el => {
-        observer.observe(el);
-    });
+    observeStaggeredItems(iosFoldersRow.querySelectorAll('.ios-folder'));
 
     iosFoldersRow.querySelectorAll('.ios-folder-box').forEach((box, index) => {
         box.addEventListener('click', () => {
@@ -1542,28 +1115,68 @@ if (iosFolderModal) {
 
 function initBelowFold() {
     renderSkillFolders();
-    renderWorkScatter();
+    computeWorkSlotOffsets();
+    fitWorkCardTitles();
+    updateNavbarState();
     initWorkProximityAndCursor();
     if (document.fonts) {
         document.fonts.addEventListener('loadingdone', fitWorkCardTitles);
     }
 }
 
+function syncLanguageUrl(lang) {
+    const url = new URL(location.href);
+    if (url.protocol === 'file:' && (url.searchParams.get('lang') || 'fr') === lang) return;
+    if (lang === 'en') url.searchParams.set('lang', lang);
+    else url.searchParams.delete('lang');
+    if (url.href === location.href) return;
+    try {
+        history.replaceState(history.state, '', url);
+    } catch (error) {
+        // Some browsers disallow changing the query of a file: URL via history.
+        if (location.protocol === 'file:' && error.name === 'SecurityError') {
+            location.replace(url.href);
+        }
+    }
+}
+
 function applyLanguage(lang) {
     currentLang = lang;
-    try {
-        localStorage.setItem('lang', lang);
-    } catch {
-        // The current page still works when storage is disabled.
-    }
+    syncLanguageUrl(lang);
     document.documentElement.lang = lang;
 
     const dict = translations[lang];
-    const isLegalPage = Boolean(document.querySelector('[data-i18n="legal.title"]'));
-    const is404Page = Boolean(document.querySelector('[data-i18n="error404.title"]'));
-    document.title = isLegalPage
-        ? dict['page.title.legal']
-        : (is404Page ? dict['page.title.404'] : dict['page.title.home']);
+    // The project pages include their French content in the initial HTML.
+    document.querySelectorAll('[data-en]').forEach(el => {
+        el.dataset.fr ??= el.textContent;
+        el.textContent = el.dataset[lang];
+    });
+
+    if (!document.querySelector('title[data-en]')) {
+        const isLegalPage = document.querySelector('[data-i18n="legal.title"]');
+        const is404Page = document.querySelector('[data-i18n="error404.title"]');
+        document.title = dict[isLegalPage ? 'page.title.legal' : is404Page ? 'page.title.404' : 'page.title.home'];
+    }
+
+    document.querySelectorAll('[data-alt-en]').forEach(image => {
+        image.dataset.altFr ??= image.alt;
+        image.alt = lang === 'en' ? image.dataset.altEn : image.dataset.altFr;
+    });
+    document.querySelectorAll('[data-label-en]').forEach(button => {
+        button.dataset.labelFr ??= button.getAttribute('aria-label');
+        button.setAttribute('aria-label', lang === 'en' ? button.dataset.labelEn : button.dataset.labelFr);
+    });
+
+    document.querySelectorAll('a[href]:not([target]):not([download])').forEach(link => {
+        const href = link.getAttribute('href');
+        if (/^(#|[a-z]+:)/i.test(href)) return;
+        const url = new URL(link.href);
+        let path = href.split(/[?#]/)[0];
+        if (url.protocol === 'file:' && path.endsWith('/')) path += 'index.html';
+        if (lang === 'en' || url.protocol === 'file:') url.searchParams.set('lang', lang);
+        else url.searchParams.delete('lang');
+        link.setAttribute('href', path + url.search + url.hash);
+    });
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -1580,12 +1193,11 @@ function applyLanguage(lang) {
     });
 
     if (langToggleBtn) {
-        langToggleBtn.setAttribute(
-            'aria-label',
-            lang === 'fr' ? 'Passer le site en anglais' : 'Switch language to French'
-        );
+        langToggleBtn.setAttribute('aria-label', lang === 'fr' ? 'Langue' : 'Language');
         langToggleBtn.querySelectorAll('.lang-option').forEach(opt => {
-            opt.classList.toggle('active', opt.dataset.langLabel === lang);
+            const active = opt.dataset.langLabel === lang;
+            opt.classList.toggle('active', active);
+            opt.setAttribute('aria-pressed', String(active));
         });
     }
 
@@ -1593,28 +1205,11 @@ function applyLanguage(lang) {
         menuToggleBtn.setAttribute('aria-label', lang === 'fr' ? 'Ouvrir le menu' : 'Open menu');
     }
 
-    if (workScatter) {
-        workScatter.querySelectorAll('.work-card').forEach(card => {
-            const idx = Number(card.dataset.projectIndex);
-            const proj = workProjects[idx];
-            if (proj) {
-                card.setAttribute('aria-label', proj.title[lang]);
-                const img = card.querySelector('.work-card-img');
-                if (img) img.alt = proj.title[lang];
-                const hoverText = card.querySelector('.work-card-hover-text');
-                if (hoverText) hoverText.textContent = proj.title[lang];
-            }
-        });
-        fitWorkCardTitles();
-    }
+    fitWorkCardTitles();
 
     if (workSubtitleContainerEl && dict['work.subtitle']) {
         workSubtitleContainerEl.setAttribute('aria-label', dict['work.subtitle']);
         updateWorkTypewriter(lastHeroScrollProgress);
-    }
-
-    if (activeProjectIdx !== null) {
-        renderModalContent();
     }
 
     if (iosFoldersRow) {
@@ -1636,10 +1231,27 @@ function applyLanguage(lang) {
 }
 
 if (langToggleBtn) {
-    langToggleBtn.addEventListener('click', () => {
-        applyLanguage(currentLang === 'fr' ? 'en' : 'fr');
+    langToggleBtn.addEventListener('click', event => {
+        const lang = event.target.closest('[data-lang-label]')?.dataset.langLabel;
+        if (!lang || lang === currentLang) return;
+        saveLanguage(lang);
+        applyLanguage(lang);
     });
 }
+
+// A page restored from the back/forward cache keeps its former DOM and scripts.
+function restoreLanguage() {
+    const lang = savedLanguage();
+    if (lang && lang !== currentLang) applyLanguage(lang);
+    else syncLanguageUrl(currentLang);
+}
+window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreLanguage();
+});
+window.addEventListener('popstate', restoreLanguage);
+window.addEventListener('storage', event => {
+    if (event.key === 'lang') restoreLanguage();
+});
 
 function createGlassRenderer(canvas, variant) {
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
@@ -1850,16 +1462,12 @@ function createGlassRenderer(canvas, variant) {
         }
     `;
 
-    const glassFragmentSource = `
+    const grainSource = `
         #ifdef GL_FRAGMENT_PRECISION_HIGH
         precision highp float;
         #else
         precision mediump float;
         #endif
-        varying vec2 v_uv;
-        uniform sampler2D u_gradTex;
-        uniform vec2 u_resolution;
-        uniform vec2 u_mouse;
         uniform float u_dpr;
 
         float hash21(vec2 p) {
@@ -1867,6 +1475,19 @@ function createGlassRenderer(canvas, variant) {
             p += dot(p, p + 45.32);
             return fract(p.x * p.y);
         }
+
+        float filmGrain() {
+            vec2 coord = floor(gl_FragCoord.xy / max(u_dpr * 0.85, 1.0));
+            return (hash21(coord) + hash21(coord + vec2(37.2, 19.7)) - 1.0) * 0.042;
+        }
+    `;
+
+    const glassFragmentSource = `
+        ${grainSource}
+        varying vec2 v_uv;
+        uniform sampler2D u_gradTex;
+        uniform vec2 u_resolution;
+        uniform vec2 u_mouse;
 
         void main() {
             vec2 uv = v_uv;
@@ -1907,9 +1528,7 @@ function createGlassRenderer(canvas, variant) {
             float edgeGlint = invF * invF * invF * invF * 0.12 * fluteMask * edgeFade;
             col += vec3(edgeGlint * 0.55);
 
-            vec2 grainCoord = floor(gl_FragCoord.xy / max(u_dpr * 0.85, 1.0));
-            float grain = (hash21(grainCoord) + hash21(grainCoord + vec2(37.2, 19.7)) - 1.0);
-            col += grain * 0.042;
+            col += filmGrain();
 
             gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
         }
@@ -1982,6 +1601,30 @@ function createGlassRenderer(canvas, variant) {
     const glassResLoc = gl.getUniformLocation(glassProgram, 'u_resolution');
     const glassMouseLoc = gl.getUniformLocation(glassProgram, 'u_mouse');
     const glassDprLoc = gl.getUniformLocation(glassProgram, 'u_dpr');
+
+    // Generate one neutral overlay with the hero shader before sizing the footer.
+    // All project gradients share this tile without extra canvases or render loops.
+    const projects = document.querySelector('.project-content');
+    if (projects && variant === 'orange') {
+        const grainProgram = createProgram(vertexSource, `${grainSource}
+            void main() {
+                gl_FragColor = vec4(vec3(0.5 + filmGrain()), 1.0);
+            }
+        `);
+        if (grainProgram) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = canvas.height = Math.round(128 * dpr);
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            gl.useProgram(grainProgram);
+            const position = gl.getAttribLocation(grainProgram, 'a_position');
+            gl.enableVertexAttribArray(position);
+            gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+            gl.uniform1f(gl.getUniformLocation(grainProgram, 'u_dpr'), dpr);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            projects.style.setProperty('--project-grain', `url("${canvas.toDataURL()}")`);
+            gl.deleteProgram(grainProgram);
+        }
+    }
 
     return function drawGlass(elapsed, currentMouse, currentDpr, progress = 1) {
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -2112,12 +1755,6 @@ function initCustomCursor() {
         <span class="custom-cursor-triangle">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><polygon points="0,0 15,0 0,15" /></svg>
         </span>
-        <span class="custom-cursor-arrow custom-cursor-arrow--left">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        </span>
-        <span class="custom-cursor-arrow custom-cursor-arrow--right">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </span>
     `;
     document.body.appendChild(cursor);
 
@@ -2138,28 +1775,6 @@ function initCustomCursor() {
 
         const overWorkCard = Boolean(!overMenuBox && el && el.closest('.work-card'));
         cursor.classList.toggle('is-hidden', overWorkCard);
-
-        let arrowLeft = false;
-        let arrowRight = false;
-        if (
-            !overMenuBox &&
-            el &&
-            modalCarousel &&
-            activeProjectIdx !== null &&
-            workProjects[activeProjectIdx]?.images.length > 1 &&
-            el.closest('#modal-carousel') &&
-            !el.closest('.project-carousel-dots, .project-modal-close')
-        ) {
-            const rect = modalCarousel.getBoundingClientRect();
-            const edgeZone = Math.min(rect.width * 0.24, 180);
-            if (cursorX <= rect.left + edgeZone) {
-                arrowLeft = true;
-            } else if (cursorX >= rect.right - edgeZone) {
-                arrowRight = true;
-            }
-        }
-        cursor.classList.toggle('is-arrow-left', arrowLeft);
-        cursor.classList.toggle('is-arrow-right', arrowRight);
 
         const overHero = Boolean(
             !overMenuBox &&
@@ -2211,6 +1826,7 @@ if (!initFlutedGlassShader(startHeroIntro) && playIntro) {
     startHeroIntro(performance.now());
 }
 applyLanguage(currentLang);
+initProjectReveals();
 updateNavbarState();
 initCustomCursor();
 if (!playIntro) initBelowFold();
